@@ -148,12 +148,26 @@ function frame(t){if(!holding)return;const p=Math.min((t-start)/HOLD,1);ring.sty
  bomb.style.filter=`drop-shadow(0 22px 30px rgba(0,0,0,.55)) drop-shadow(0 0 ${p*44}px rgba(255,190,40,${p}))`;
  if(p>=.8&&!songStarted){songStarted=true;const song=$('song');song.currentTime=0;song.play().catch(()=>{})}
  if(p>=1){blast();return}raf=requestAnimationFrame(frame)}
-function begin(e){if(done)return;e.preventDefault();holding=true;start=performance.now();
+
+let fuseNodes=null;
+function fuseStart(){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();
+ const len=actx.sampleRate*2,buf=actx.createBuffer(1,len,actx.sampleRate),d=buf.getChannelData(0);
+ for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*.5;
+ const src=actx.createBufferSource();src.buffer=buf;src.loop=true;
+ const bp=actx.createBiquadFilter();bp.type='bandpass';bp.frequency.setValueAtTime(3200,actx.currentTime);bp.frequency.exponentialRampToValueAtTime(7200,actx.currentTime+1.5);bp.Q.value=.8;
+ const g=actx.createGain();g.gain.setValueAtTime(.0001,actx.currentTime);g.gain.exponentialRampToValueAtTime(.16,actx.currentTime+1.45);
+ const osc=actx.createOscillator();osc.type='sine';osc.frequency.setValueAtTime(90,actx.currentTime);osc.frequency.exponentialRampToValueAtTime(210,actx.currentTime+1.5);
+ const og=actx.createGain();og.gain.setValueAtTime(.0001,actx.currentTime);og.gain.exponentialRampToValueAtTime(.07,actx.currentTime+1.45);
+ src.connect(bp).connect(g).connect(actx.destination);osc.connect(og).connect(actx.destination);
+ src.start();osc.start();fuseNodes={src,osc,g,og};
+}catch(err){}}
+function fuseStop(){if(!fuseNodes)return;try{const t=actx.currentTime;fuseNodes.g.gain.cancelScheduledValues(t);fuseNodes.g.gain.setValueAtTime(fuseNodes.g.gain.value,t);fuseNodes.g.gain.exponentialRampToValueAtTime(.0001,t+.12);fuseNodes.og.gain.cancelScheduledValues(t);fuseNodes.og.gain.setValueAtTime(fuseNodes.og.gain.value,t);fuseNodes.og.gain.exponentialRampToValueAtTime(.0001,t+.12);fuseNodes.src.stop(t+.15);fuseNodes.osc.stop(t+.15)}catch(err){}fuseNodes=null}
+function begin(e){if(done)return;e.preventDefault();holding=true;start=performance.now();fuseStart();
  if(navigator.vibrate)navigator.vibrate([60,40,60,40,90,40,140,40,220,40,420]);
  $('hint').textContent='Hold it...';raf=requestAnimationFrame(frame)}
-function cancel(){if(done||!holding)return;holding=false;cancelAnimationFrame(raf);if(navigator.vibrate)navigator.vibrate(0);
+function cancel(){if(done||!holding)return;holding=false;fuseStop();cancelAnimationFrame(raf);if(navigator.vibrate)navigator.vibrate(0);
  ring.style.setProperty('--p',0);bomb.style.transform='';bomb.style.filter='';$('hint').textContent='Press and hold the bomb';if(songStarted){songStarted=false;const song=$('song');song.pause();song.currentTime=0}}
-function blast(){holding=false;done=true;if(navigator.vibrate)navigator.vibrate([180,60,500]);
+function blast(){holding=false;done=true;fuseStop();if(navigator.vibrate)navigator.vibrate([180,60,500]);
  const r=wrap.getBoundingClientRect();
  flash.style.transition='none';flash.style.opacity=1;
  requestAnimationFrame(()=>{flash.style.transition='opacity 1.15s ease-out';flash.style.opacity=0});

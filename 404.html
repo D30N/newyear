@@ -91,7 +91,7 @@ body{font-family:Inter,system-ui,sans-serif;color:#fff;background:radial-gradien
  <div id="hint">Press and hold the bomb</div>
 </main>
 <div id="flash"></div><audio id="song" src="song.mp3" preload="auto"></audio><canvas id="fx"></canvas>
-<section id="final"><div id="arrangeHint">Swipe to arrange</div><div id="letters"></div><button id="keyBtn" aria-label="Open wish"><span style="display:inline-block;transform:rotate(45deg)">🗝️</span></button></section><div id="wishCard"><div class="card"><p>തിരക്കിനിടയിൽ സ്വയം സ്നേഹിക്കാൻ മറക്കാതിരിക്കട്ടെ..</p><p>പാതി വഴിയിൽ നിലച്ച സ്വപ്നങ്ങൾക്ക് പുതുവർഷത്തിൽ ചിറകുകൾ മുളയ്ക്കട്ടെ..</p><p>മറ്റുള്ളവർക്ക് നമ്മളാൽ കഴിയുന്ന നന്മകൾ ചെയ്യാൻ കഴിയട്ടെ...</p><p>നമ്മുടെ സാമീപ്യം കൊണ്ട് മറ്റുള്ളവർക്ക് ആശ്വാസം ആവാൻ കഴിയട്ടെ..</p><p class="last" id="wishLast"></p><button id="wishClose">Close</button></div></div>
+<section id="final"><div id="arrangeHint"></div><div id="letters"></div><button id="keyBtn" aria-label="Open wish"><span style="display:inline-block;transform:rotate(45deg)">🗝️</span></button></section><div id="wishCard"><div class="card"><p>തിരക്കിനിടയിൽ സ്വയം സ്നേഹിക്കാൻ മറക്കാതിരിക്കട്ടെ..</p><p>പാതി വഴിയിൽ നിലച്ച സ്വപ്നങ്ങൾക്ക് പുതുവർഷത്തിൽ ചിറകുകൾ മുളയ്ക്കട്ടെ..</p><p>മറ്റുള്ളവർക്ക് നമ്മളാൽ കഴിയുന്ന നന്മകൾ ചെയ്യാൻ കഴിയട്ടെ...</p><p>നമ്മുടെ സാമീപ്യം കൊണ്ട് മറ്റുള്ളവർക്ക് ആശ്വാസം ആവാൻ കഴിയട്ടെ..</p><p class="last" id="wishLast"></p><button id="wishClose">Close</button></div></div>
 <script>
 const $=id=>document.getElementById(id);
 const q=new URLSearchParams(location.search);
@@ -220,67 +220,13 @@ $('wishLast').textContent=person+'നും കുടുംബത്തിനു
 let placedCount=0,totalTiles=0;
 function buildLetters(){
  const box=$('letters');box.innerHTML='';
- const W=box.clientWidth,H=box.clientHeight;
- const done=document.createElement('div');done.id='puzzleDone';done.innerHTML='<span class="happyScript">Happy</span><span class="newYearSerif">NEW YEAR</span><span class="yearNeon">2027</span><span class="goldTrail"></span>';done.style.opacity=1;done.style.top='30%';box.appendChild(done);$('arrangeHint').style.opacity=0;
- const board=Math.min(W*.88,H*.66),piece=board/3,ox=(W-board)/2,oy=H*.05;
- for(let i=0;i<9;i++){
-  const slot=document.createElement('div');slot.className='slideSlot';
-  slot.style.width=slot.style.height=piece+'px';
-  slot.style.left=(ox+(i%3)*piece)+'px';slot.style.top=(oy+Math.floor(i/3)*piece)+'px';
-  box.appendChild(slot);
- }
- let state=[0,1,2,3,4,5,6,7,8],empty=8;
- for(let k=0;k<90;k++){
-  const opts=[];const er=Math.floor(empty/3),ec=empty%3;
-  [[1,0],[-1,0],[0,1],[0,-1]].forEach(d=>{const nr=er+d[0],nc=ec+d[1];
-   if(nr>=0&&nr<3&&nc>=0&&nc<3)opts.push(nr*3+nc)});
-  const pick=opts[Math.floor(Math.random()*opts.length)];
-  [state[empty],state[pick]]=[state[pick],state[empty]];empty=pick;
- }
- if(state.every((v,i)=>v===i)){[state[7],state[8]]=[state[8],state[7]];empty=7}
- const tiles={};let finished=false;
- function render(){
-  Object.entries(tiles).forEach(([val,el])=>{
-   const pos=state.indexOf(Number(val));
-   el.style.left=(ox+(pos%3)*piece)+'px';el.style.top=(oy+Math.floor(pos/3)*piece)+'px';
-  });
- }
- function tryMove(pos){
-  if(finished)return;
-  const er=Math.floor(empty/3),ec=empty%3,r=Math.floor(pos/3),c=pos%3;
-  if(Math.abs(er-r)+Math.abs(ec-c)!==1)return;
-  [state[empty],state[pos]]=[state[pos],state[empty]];empty=pos;render();
-  try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=480+Math.random()*160;g.gain.setValueAtTime(.05,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.16);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+.18)}catch(err){}
-  if(navigator.vibrate)navigator.vibrate(10);
-  if(state.every((v,i)=>v===i)){
-   finished=true;$('arrangeHint').textContent='Happy New Year 2027';
-   setTimeout(()=>{done.style.opacity=1;$('keyBtn').classList.add('showKey')},520);setTimeout(()=>$('wishCard').classList.add('open'),1500);
-   for(let k=0;k<6;k++)setTimeout(()=>rocket(innerWidth*(.12+Math.random()*.76),innerHeight*(.14+Math.random()*.32)),k*200);
-  }
- }
- for(let v=0;v<8;v++){
-  const el=document.createElement('div');el.className='slideTile';
-  el.style.width=el.style.height=(piece-4)+'px';
-  el.style.backgroundSize=board+'px '+board+'px';
-  el.style.backgroundPosition=(-(v%3)*piece)+'px '+(-Math.floor(v/3)*piece)+'px';
-  el.style.margin='2px';
-  box.appendChild(el);tiles[v]=el;
-  let sx=0,sy=0;
-  el.addEventListener('pointerdown',e=>{e.stopPropagation();sx=e.clientX;sy=e.clientY;el.setPointerCapture(e.pointerId)});
-  el.addEventListener('pointerup',e=>{
-   e.stopPropagation();
-   const pos=state.indexOf(v),dx=e.clientX-sx,dy=e.clientY-sy;
-   if(Math.hypot(dx,dy)<24){tryMove(pos);return}
-   const er=Math.floor(empty/3),ec=empty%3,r=Math.floor(pos/3),c=pos%3;
-   const wantR=Math.abs(dy)>Math.abs(dx)?(dy>0?1:-1):0;
-   const wantC=Math.abs(dx)>=Math.abs(dy)?(dx>0?1:-1):0;
-   if(er-r===wantR&&ec-c===wantC)tryMove(pos);
-  });
- }
- render();
- document.querySelectorAll('.slideTile,.slideSlot').forEach(el=>{el.style.opacity=0;el.style.transition='opacity .7s,left .28s cubic-bezier(.25,.8,.35,1),top .28s cubic-bezier(.25,.8,.35,1)';el.style.pointerEvents='none'});
- setTimeout(()=>{done.style.opacity=0;$('arrangeHint').style.opacity=1;
-  document.querySelectorAll('.slideTile,.slideSlot').forEach(el=>{el.style.opacity=1;el.style.pointerEvents='auto'});
+ const done=document.createElement('div');done.id='puzzleDone';
+ done.innerHTML='<span class="happyScript">Happy</span><span class="newYearSerif">NEW YEAR</span><span class="yearNeon">2027</span><span class="goldTrail"></span>';
+ done.style.opacity=1;box.appendChild(done);
+ $('arrangeHint').style.opacity=0;
+ setTimeout(()=>{
+  done.style.opacity=0;box.style.display='none';
+  $('keyBtn').classList.add('showKey');
  },6000);
 }
 let keyTaps=0,keyHold=0,keyPopped=false;

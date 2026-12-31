@@ -52,7 +52,7 @@ sx.shadowBlur=0;requestAnimationFrame(drawStars)})(0);
 const fx=$('fx'),c=fx.getContext('2d');let parts=[],rockets=[];
 function sizeFx(){fx.width=innerWidth*devicePixelRatio;fx.height=innerHeight*devicePixelRatio}sizeFx();addEventListener('resize',sizeFx);
 function burst(x,y,n=180,power=11){const cols=['#ffffff','#fff3c4','#ffd23e','#ff9d00','#ffe27a'];for(let i=0;i<n;i++){const a=Math.random()*6.29,v=(Math.random()*.9+.1)*power*devicePixelRatio;parts.push({x:x*devicePixelRatio,y:y*devicePixelRatio,vx:Math.cos(a)*v,vy:Math.sin(a)*v-2*devicePixelRatio,life:1,decay:.007+Math.random()*.011,col:cols[i%cols.length],r:(Math.random()*2.8+1)*devicePixelRatio})}}
-function rocket(){rockets.push({x:(.1+Math.random()*.8)*fx.width,y:fx.height,vy:-(11+Math.random()*4)*devicePixelRatio,target:(.12+Math.random()*.32)*fx.height})}
+function rocket(tx,ty){const x=tx!==undefined?tx*devicePixelRatio:(.1+Math.random()*.8)*fx.width;const target=ty!==undefined?ty*devicePixelRatio:(.12+Math.random()*.32)*fx.height;rockets.push({x:x,y:fx.height,vy:-(11+Math.random()*4)*devicePixelRatio,target:target})}
 (function drawFx(){c.clearRect(0,0,fx.width,fx.height);c.globalCompositeOperation='lighter';
  rockets=rockets.filter(r=>{r.y+=r.vy;c.fillStyle='#ffe9b0';c.beginPath();c.arc(r.x,r.y,2.4*devicePixelRatio,0,6.29);c.fill();if(r.y<=r.target){burst(r.x/devicePixelRatio,r.y/devicePixelRatio,120,7.5);return false}return true});
  parts=parts.filter(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.085*devicePixelRatio;p.vx*=.986;p.life-=p.decay;c.globalAlpha=Math.max(p.life,0);c.fillStyle=p.col;c.beginPath();c.arc(p.x,p.y,p.r,0,6.29);c.fill();return p.life>0});
@@ -84,6 +84,7 @@ function blast(){holding=false;done=true;if(navigator.vibrate)navigator.vibrate(
 wrap.addEventListener('pointerdown',begin);
 addEventListener('pointerup',cancel);addEventListener('pointercancel',cancel);
 wrap.addEventListener('contextmenu',e=>e.preventDefault());
+$('final').addEventListener('pointerdown',e=>{if(!done||e.target.id==='again')return;rocket(e.clientX,e.clientY);try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.setValueAtTime(500,actx.currentTime);o.frequency.exponentialRampToValueAtTime(1500,actx.currentTime+.45);g.gain.setValueAtTime(.06,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.5);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+.5)}catch(err){}});
 $('again').onclick=()=>{done=false;const fin=$('final');fin.style.opacity=0;fin.style.pointerEvents='none';fin.classList.remove('show');
  $('scene').classList.remove('hidden');ring.style.setProperty('--p',0);bomb.style.transform='';bomb.style.filter='';$('hint').textContent='Press and hold the bomb'};
 </script></body></html>

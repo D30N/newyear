@@ -247,6 +247,6 @@ keyBtn.addEventListener('pointerdown',e=>{e.stopPropagation();if(keyPopped)retur
  keyHold=setTimeout(popKey,650)});
 ['pointerup','pointerleave','pointercancel'].forEach(ev=>keyBtn.addEventListener(ev,e=>{e.stopPropagation();if(keyPopped)return;clearTimeout(keyHold);
  if(keyBtn.classList.contains('squeeze')){keyBtn.classList.remove('squeeze');keyBtn.classList.add('wobble');setTimeout(()=>keyBtn.classList.remove('wobble'),560)}}));
-$('wishClose').onclick=()=>$('wishCard').classList.remove('open');
-$('wishCard').addEventListener('pointerdown',e=>{if(e.target.id==='wishCard')$('wishCard').classList.remove('open')});
+$('wishClose').onclick=()=>{$('wishCard').classList.remove('open');const box=$('letters');box.style.display='block';const d=document.getElementById('puzzleDone');if(d)d.style.opacity=1;$('keyBtn').classList.remove('showKey')};
+$('wishCard').addEventListener('pointerdown',e=>{if(e.target.id==='wishCard')$('wishClose').click()});
 </script></body></html>

@@ -6,8 +6,8 @@ body{font-family:Inter,system-ui,sans-serif;color:#fff;background:radial-gradien
 #stars,#fx{position:fixed;inset:0;width:100%;height:100%}#fx{pointer-events:none;z-index:7}
 .center{position:relative;height:100dvh;transform:translateY(-4vh);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;z-index:2;padding:20px;text-align:center}
 #hello{font-family:"Great Vibes",cursive;font-weight:400;font-size:clamp(3.2rem,14vw,6.5rem);line-height:1.15;color:#fff;text-shadow:0 0 26px rgba(255,217,122,.65),0 10px 44px rgba(0,0,0,.5)}
-#hello span{display:block;font-size:1.18em;margin-top:.12em;filter:drop-shadow(0 0 22px rgba(255,196,60,.55)) drop-shadow(0 12px 34px rgba(0,0,0,.5));animation:floaty 3.4s ease-in-out infinite;white-space:nowrap}
-#hello span i{display:inline-block;font-style:normal;background:linear-gradient(180deg,#fff6cf,#ffd23e 55%,#ff9d00);-webkit-background-clip:text;background-clip:text;color:transparent;animation:pop .8s cubic-bezier(.2,1.6,.35,1) both}
+#hello span{display:block;font-size:1.18em;margin-top:.12em;filter:drop-shadow(0 0 22px rgba(255,196,60,.55)) drop-shadow(0 12px 34px rgba(0,0,0,.5));white-space:nowrap}
+#hello span i{display:inline-block;font-style:normal;background:linear-gradient(180deg,#fff6cf,#ffd23e 55%,#ff9d00);-webkit-background-clip:text;background-clip:text;color:transparent;animation:softIn 1s ease both}
 @keyframes shine{to{background-position:-220% 0}}
 @keyframes floaty{50%{transform:translateY(-7px)}}
 @keyframes pop{0%{opacity:0;transform:translateY(26px) scale(.6) rotate(-6deg)}100%{opacity:1;transform:none}}
@@ -83,7 +83,7 @@ body{font-family:Inter,system-ui,sans-serif;color:#fff;background:radial-gradien
 
 .slideTile{position:absolute;border-radius:12px;background-image:url(puzzle.png);background-color:rgba(10,17,40,.88);border:1.5px solid rgba(255,217,122,.65);box-shadow:0 10px 26px rgba(0,0,0,.42);cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;transition:left .28s cubic-bezier(.25,.8,.35,1),top .28s cubic-bezier(.25,.8,.35,1);z-index:3}
 .slideSlot{position:absolute;border:1.5px dashed rgba(255,217,122,.30);border-radius:12px;background:rgba(255,255,255,.035)}
-</style></head><body>
+@keyframes softIn{from{opacity:0}to{opacity:1}}</style></head><body>
 <canvas id="stars"></canvas>
 <main class="center" id="scene">
  <div id="hello">Hey<span id="name">Friend</span></div>

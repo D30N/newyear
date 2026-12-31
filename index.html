@@ -91,7 +91,7 @@ body{font-family:Inter,system-ui,sans-serif;color:#fff;background:radial-gradien
  <div id="hint">Press and hold the bomb</div>
 </main>
 <div id="flash"></div><audio id="song" src="song.mp3" preload="auto"></audio><canvas id="fx"></canvas>
-<section id="final"><div id="arrangeHint"></div><div id="letters"></div><button id="keyBtn" aria-label="Open wish"><span style="display:inline-block;transform:rotate(45deg)">🗝️</span></button></section><div id="wishCard"><div class="card"><p>തിരക്കിനിടയിൽ സ്വയം സ്നേഹിക്കാൻ മറക്കാതിരിക്കട്ടെ..</p><p>പാതി വഴിയിൽ നിലച്ച സ്വപ്നങ്ങൾക്ക് പുതുവർഷത്തിൽ ചിറകുകൾ മുളയ്ക്കട്ടെ..</p><p>മറ്റുള്ളവർക്ക് നമ്മളാൽ കഴിയുന്ന നന്മകൾ ചെയ്യാൻ കഴിയട്ടെ...</p><p>നമ്മുടെ സാമീപ്യം കൊണ്ട് മറ്റുള്ളവർക്ക് ആശ്വാസം ആവാൻ കഴിയട്ടെ..</p><p class="last" id="wishLast"></p><button id="wishClose">Close</button></div></div>
+<section id="final"><div id="arrangeHint"></div><div id="letters"></div><button id="keyBtn" aria-label="Open wish"><span style="display:inline-block;transform:rotate(45deg)">🗝️</span></button></section><div id="wishCard"><div class="card"><p>ഓർത്തിരിക്കാൻ ഒത്തിരിയൊത്തിരി ഓർമ്മകൾ ഉണ്ടാവട്ടെ...</p><p>നടക്കാതെ പോയ സ്വപ്നങ്ങൾക്കെല്ലാം ചിറക് മുളയ്ക്കട്ടെ...</p><p class="last" id="wishLast"></p><button id="wishClose">Close</button></div></div>
 <script>
 const $=id=>document.getElementById(id);
 const q=new URLSearchParams(location.search);
@@ -215,7 +215,7 @@ function malayalamDative(ml){
  if(last==='്')return ml.slice(0,-1)+'ിനും';
  return ml+'നും';
 }
-$('wishLast').textContent=person+'നും കുടുംബത്തിനും എന്റെ പുതുവത്സരാശംസകൾ';
+$('wishLast').textContent='പുതുവത്സരാശംസകൾ dear '+person+' 🥳❤️';
 
 let placedCount=0,totalTiles=0;
 function buildLetters(){

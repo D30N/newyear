@@ -6,8 +6,8 @@ body{font-family:Inter,system-ui,sans-serif;color:#fff;background:radial-gradien
 #stars,#fx{position:fixed;inset:0;width:100%;height:100%}#fx{pointer-events:none;z-index:7}
 .center{position:relative;height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;z-index:2;padding:20px;text-align:center}
 #hello{font-family:Fraunces,serif;font-weight:900;font-size:clamp(2.4rem,10vw,5.5rem);line-height:1;text-shadow:0 10px 44px rgba(0,0,0,.5)}
-#hello span{display:block;font-size:1.18em;margin-top:.12em;background:linear-gradient(100deg,#fff6cf 10%,#ffd23e 35%,#ff9d00 52%,#ffe98a 70%,#fff6cf 92%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px rgba(255,196,60,.55)) drop-shadow(0 12px 34px rgba(0,0,0,.5));animation:shine 3.2s linear infinite,floaty 3.4s ease-in-out infinite}
-#hello span i{display:inline-block;font-style:normal;animation:pop .8s cubic-bezier(.2,1.6,.35,1) both}
+#hello span{display:block;font-size:1.18em;margin-top:.12em;filter:drop-shadow(0 0 22px rgba(255,196,60,.55)) drop-shadow(0 12px 34px rgba(0,0,0,.5));animation:floaty 3.4s ease-in-out infinite;white-space:nowrap}
+#hello span i{display:inline-block;font-style:normal;background:linear-gradient(180deg,#fff6cf,#ffd23e 55%,#ff9d00);-webkit-background-clip:text;background-clip:text;color:transparent;animation:pop .8s cubic-bezier(.2,1.6,.35,1) both}
 @keyframes shine{to{background-position:-220% 0}}
 @keyframes floaty{50%{transform:translateY(-7px)}}
 @keyframes pop{0%{opacity:0;transform:translateY(26px) scale(.6) rotate(-6deg)}100%{opacity:1;transform:none}}

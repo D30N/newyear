@@ -38,9 +38,17 @@ if(/index|story|simple|page|bomb/i.test(person))person='';
 person=person?person.replace(/\b\w/g,c=>c.toUpperCase()):'Friend';
 $('name').textContent=person;$('forName').textContent='For '+person;
 const sc=$('stars'),sx=sc.getContext('2d');let stars=[];
-function sizeStars(){sc.width=innerWidth*devicePixelRatio;sc.height=innerHeight*devicePixelRatio;stars=Array.from({length:150},()=>({x:Math.random()*sc.width,y:Math.random()*sc.height*.85,r:Math.random()*1.6+.4,p:Math.random()*6.28}))}
+function sizeStars(){sc.width=innerWidth*devicePixelRatio;sc.height=innerHeight*devicePixelRatio;stars=Array.from({length:170},()=>({x:Math.random()*sc.width,y:Math.random()*sc.height,r:Math.random()*1.7+.4,p:Math.random()*6.28,v:(Math.random()*.35+.12)*devicePixelRatio,sw:Math.random()*1.4+.4}))}
 sizeStars();addEventListener('resize',sizeStars);
-(function drawStars(t){sx.clearRect(0,0,sc.width,sc.height);for(const s of stars){sx.globalAlpha=.35+.6*Math.abs(Math.sin(t/900+s.p));sx.fillStyle='#ffe9b0';sx.beginPath();sx.arc(s.x,s.y,s.r*devicePixelRatio,0,6.29);sx.fill()}requestAnimationFrame(drawStars)})(0);
+let lastT=0;
+(function drawStars(t){const dt=Math.min((t-lastT)/16.7,3)||1;lastT=t;sx.clearRect(0,0,sc.width,sc.height);
+for(const s of stars){s.y-=s.v*dt;s.x+=Math.sin(t/1600+s.p)*s.sw*.35*devicePixelRatio;
+ if(s.y<-4){s.y=sc.height+4;s.x=Math.random()*sc.width}
+ if(s.x<-4)s.x=sc.width+4;if(s.x>sc.width+4)s.x=-4;
+ sx.globalAlpha=.3+.65*Math.abs(Math.sin(t/900+s.p));sx.fillStyle='#ffe9b0';
+ sx.shadowColor='rgba(255,205,80,.9)';sx.shadowBlur=6*devicePixelRatio;
+ sx.beginPath();sx.arc(s.x,s.y,s.r*devicePixelRatio,0,6.29);sx.fill()}
+sx.shadowBlur=0;requestAnimationFrame(drawStars)})(0);
 const fx=$('fx'),c=fx.getContext('2d');let parts=[],rockets=[];
 function sizeFx(){fx.width=innerWidth*devicePixelRatio;fx.height=innerHeight*devicePixelRatio}sizeFx();addEventListener('resize',sizeFx);
 function burst(x,y,n=180,power=11){const cols=['#ffffff','#fff3c4','#ffd23e','#ff9d00','#ffe27a'];for(let i=0;i<n;i++){const a=Math.random()*6.29,v=(Math.random()*.9+.1)*power*devicePixelRatio;parts.push({x:x*devicePixelRatio,y:y*devicePixelRatio,vx:Math.cos(a)*v,vy:Math.sin(a)*v-2*devicePixelRatio,life:1,decay:.007+Math.random()*.011,col:cols[i%cols.length],r:(Math.random()*2.8+1)*devicePixelRatio})}}

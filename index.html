@@ -58,7 +58,7 @@ body{font-family:Inter,system-ui,sans-serif;color:#fff;background:radial-gradien
 .jpiece{position:absolute;border-radius:10px;background-image:url(puzzle.png);background-color:rgba(10,17,40,.85);border:1.5px solid rgba(255,217,122,.7);box-shadow:0 10px 28px rgba(0,0,0,.45);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;z-index:3}
 .jpiece.placed{cursor:default;border-color:rgba(255,217,122,.25);box-shadow:none}
 .jpiece.drag{cursor:grabbing;z-index:6;box-shadow:0 18px 44px rgba(0,0,0,.55)}
-#puzzleDone{position:absolute;left:0;right:0;top:14%;text-align:center;font-family:Archivo,Inter,sans-serif;font-weight:900;font-size:clamp(3.4rem,16vw,8rem);line-height:1.02;letter-spacing:-.01em;text-transform:uppercase;opacity:0;pointer-events:none;transition:opacity .7s;z-index:5}#puzzleDone .solid{color:#a8e6b8}#puzzleDone .outline{color:transparent;-webkit-text-stroke:2px #fff}#puzzleDone .dot{color:#b6e61e}
+#puzzleDone{position:absolute;left:0;right:0;top:14%;text-align:center;font-family:Archivo,Inter,sans-serif;font-weight:900;font-size:clamp(3.4rem,16vw,8rem);line-height:1.02;letter-spacing:-.01em;text-transform:uppercase;opacity:0;pointer-events:none;transition:opacity .7s;z-index:5}#puzzleDone .solid{color:#a8e6b8}#puzzleDone .outline{color:transparent;-webkit-text-stroke:2px #fff}#puzzleDone .dot{color:#b6e61e}#puzzleDone .neon{color:transparent;-webkit-text-stroke:2.5px #38b6ff;text-shadow:0 0 12px rgba(56,182,255,.95),0 0 34px rgba(56,182,255,.75),0 0 70px rgba(30,120,255,.55)}
 
 .thread{position:absolute;left:2%;right:2%;height:34px;border-top:2.5px solid rgba(255,217,122,.55);border-radius:50%;pointer-events:none}
 .clip{position:absolute;width:9px;height:22px;border-radius:4px;background:linear-gradient(180deg,#ffe9a8,#c98f1f);box-shadow:0 2px 8px rgba(0,0,0,.4);transform-origin:50% 0;pointer-events:none;z-index:2}
@@ -214,7 +214,7 @@ let placedCount=0,totalTiles=0;
 function buildLetters(){
  const box=$('letters');box.innerHTML='';
  const W=box.clientWidth,H=box.clientHeight;
- const done=document.createElement('div');done.id='puzzleDone';done.innerHTML='<span class="solid">HAPPY</span><br><span class="outline">NEW YEAR</span><br><span class="solid">2027</span><span class="dot">.</span>';done.style.opacity=1;done.style.top='30%';box.appendChild(done);$('arrangeHint').style.opacity=0;
+ const done=document.createElement('div');done.id='puzzleDone';done.innerHTML='<span class="solid">HAPPY</span><br><span class="outline">NEW YEAR</span><br><span class="neon">2027</span><span class="dot">.</span>';done.style.opacity=1;done.style.top='30%';box.appendChild(done);$('arrangeHint').style.opacity=0;
  const board=Math.min(W*.88,H*.66),piece=board/3,ox=(W-board)/2,oy=H*.05;
  for(let i=0;i<9;i++){
   const slot=document.createElement('div');slot.className='slideSlot';

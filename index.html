@@ -214,7 +214,7 @@ let placedCount=0,totalTiles=0;
 function buildLetters(){
  const box=$('letters');box.innerHTML='';
  const W=box.clientWidth,H=box.clientHeight;
- const done=document.createElement('div');done.id='puzzleDone';done.innerHTML='HAPPY NEW YEAR<br>2027';box.appendChild(done);
+ const done=document.createElement('div');done.id='puzzleDone';done.innerHTML='HAPPY NEW YEAR<br>2027';done.style.opacity=1;done.style.top='30%';box.appendChild(done);$('arrangeHint').style.opacity=0;
  const board=Math.min(W*.88,H*.66),piece=board/3,ox=(W-board)/2,oy=H*.05;
  for(let i=0;i<9;i++){
   const slot=document.createElement('div');slot.className='slideSlot';
@@ -271,6 +271,10 @@ function buildLetters(){
   });
  }
  render();
+ document.querySelectorAll('.slideTile,.slideSlot').forEach(el=>{el.style.opacity=0;el.style.transition='opacity .7s,left .28s cubic-bezier(.25,.8,.35,1),top .28s cubic-bezier(.25,.8,.35,1)';el.style.pointerEvents='none'});
+ setTimeout(()=>{done.style.opacity=0;$('arrangeHint').style.opacity=1;
+  document.querySelectorAll('.slideTile,.slideSlot').forEach(el=>{el.style.opacity=1;el.style.pointerEvents='auto'});
+ },3000);
 }
 let keyTaps=0,keyHold=0,keyPopped=false;
 function popKey(){

@@ -67,6 +67,12 @@ body{font-family:Inter,system-ui,sans-serif;color:#fff;background:radial-gradien
 .hangLetter.placed{cursor:default;transform-origin:50% -14px;animation:swing 2.6s ease-in-out infinite}
 .hangLetter.drag{cursor:grabbing;z-index:6}
 @keyframes swing{0%,100%{transform:rotate(3.5deg)}50%{transform:rotate(-3.5deg)}}
+
+#cstar{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:radial-gradient(circle,#fff 0 18%,#ffe27a 32%,rgba(255,200,60,.25) 62%,transparent 72%);cursor:pointer;touch-action:none;z-index:4;transition:transform .3s,opacity .3s}
+.cstar.next{animation:starPulse 1s ease-in-out infinite}
+.cstar.done{opacity:.95;transform:scale(.82)}
+@keyframes starPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.45)}}
+#clines{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
 </style></head><body>
 <canvas id="stars"></canvas>
 <main class="center" id="scene">
@@ -75,7 +81,7 @@ body{font-family:Inter,system-ui,sans-serif;color:#fff;background:radial-gradien
  <div id="hint">Press and hold the bomb</div>
 </main>
 <div id="flash"></div><audio id="song" src="song.mp3" preload="auto"></audio><canvas id="fx"></canvas>
-<section id="final"><div id="arrangeHint">Hang the letters</div><div id="letters"></div><button id="keyBtn" aria-label="Open wish"><span style="display:inline-block;transform:rotate(45deg)">🗝️</span></button></section><div id="wishCard"><div class="card"><p>തിരക്കിനിടയിൽ സ്വയം സ്നേഹിക്കാൻ മറക്കാതിരിക്കട്ടെ..</p><p>പാതി വഴിയിൽ നിലച്ച സ്വപ്നങ്ങൾക്ക് പുതുവർഷത്തിൽ ചിറകുകൾ മുളയ്ക്കട്ടെ..</p><p>മറ്റുള്ളവർക്ക് നമ്മളാൽ കഴിയുന്ന നന്മകൾ ചെയ്യാൻ കഴിയട്ടെ...</p><p>നമ്മുടെ സാമീപ്യം കൊണ്ട് മറ്റുള്ളവർക്ക് ആശ്വാസം ആവാൻ കഴിയട്ടെ..</p><p class="last" id="wishLast"></p><button id="wishClose">Close</button></div></div>
+<section id="final"><div id="arrangeHint">Tap the glowing stars</div><div id="letters"></div><button id="keyBtn" aria-label="Open wish"><span style="display:inline-block;transform:rotate(45deg)">🗝️</span></button></section><div id="wishCard"><div class="card"><p>തിരക്കിനിടയിൽ സ്വയം സ്നേഹിക്കാൻ മറക്കാതിരിക്കട്ടെ..</p><p>പാതി വഴിയിൽ നിലച്ച സ്വപ്നങ്ങൾക്ക് പുതുവർഷത്തിൽ ചിറകുകൾ മുളയ്ക്കട്ടെ..</p><p>മറ്റുള്ളവർക്ക് നമ്മളാൽ കഴിയുന്ന നന്മകൾ ചെയ്യാൻ കഴിയട്ടെ...</p><p>നമ്മുടെ സാമീപ്യം കൊണ്ട് മറ്റുള്ളവർക്ക് ആശ്വാസം ആവാൻ കഴിയട്ടെ..</p><p class="last" id="wishLast"></p><button id="wishClose">Close</button></div></div>
 <script>
 const $=id=>document.getElementById(id);
 const q=new URLSearchParams(location.search);
@@ -203,53 +209,43 @@ $('wishLast').textContent=person+'നും കുടുംബത്തിനു
 
 let placedCount=0,totalTiles=0;
 function buildLetters(){
- const box=$('letters');box.innerHTML='';placedCount=0;totalTiles=0;
+ const box=$('letters');box.innerHTML='';placedCount=0;
  const W=box.clientWidth,H=box.clientHeight;
- const rows=[{text:'HAPPY NEW',y:H*.10},{text:'YEAR 2027',y:H*.40}];
  const done=document.createElement('div');done.id='puzzleDone';done.innerHTML='HAPPY NEW YEAR<br>2027';box.appendChild(done);
- rows.forEach(row=>{
-  const th=document.createElement('div');th.className='thread';th.style.top=row.y+'px';box.appendChild(th);
-  const chars=[...row.text];
-  const size=Math.min(56,(W*.94)/chars.length*1.25);
-  const totalW=chars.length*size*.72;let x=(W-totalW)/2;
-  chars.forEach(ch=>{
-   const cx=x+size*.36;
-   if(ch!==' '){
-    const clip=document.createElement('div');clip.className='clip';
-    clip.style.left=(cx-4.5)+'px';clip.style.top=(row.y+8)+'px';box.appendChild(clip);
-    const el=document.createElement('div');el.className='hangLetter';el.textContent=ch;
-    el.style.width=size+'px';el.style.height=size+'px';el.style.fontSize=size+'px';
-    const sx=8+Math.random()*(W-size-16),sy=H*.72+Math.random()*(H*.24-size);
-    el.style.left=sx+'px';el.style.top=sy+'px';
-    el.style.transform=`rotate(${-22+Math.random()*44}deg)`;
-    const tx=cx-size/2,ty=row.y+40;
-    el.dataset.tx=tx;el.dataset.ty=ty;box.appendChild(el);totalTiles++;
-    el.addEventListener('pointerdown',e=>{
-     if(el.classList.contains('placed'))return;
-     e.stopPropagation();el.setPointerCapture(e.pointerId);el.classList.add('drag');
-     const r=el.getBoundingClientRect(),dx0=e.clientX-r.left,dy0=e.clientY-r.top,br=box.getBoundingClientRect();
-     const move=ev=>{el.style.left=(ev.clientX-br.left-dx0)+'px';el.style.top=(ev.clientY-br.top-dy0)+'px';el.style.transform='rotate(0deg) scale(1.12)'};
-     const up=()=>{
-      el.removeEventListener('pointermove',move);el.removeEventListener('pointerup',up);el.classList.remove('drag');
-      const dx=parseFloat(el.style.left)-tx,dy=parseFloat(el.style.top)-ty;
-      if(Math.hypot(dx,dy)<size*.95){
-       el.style.transition='left .32s cubic-bezier(.2,1.3,.4,1),top .32s cubic-bezier(.2,1.3,.4,1)';
-       el.style.left=tx+'px';el.style.top=ty+'px';el.style.transform='';
-       el.style.animationDelay=(Math.random()*1.4)+'s';
-       el.classList.add('placed');placedCount++;
-       try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=580+placedCount*34;g.gain.setValueAtTime(.07,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.22);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+.24)}catch(err){}
-       if(navigator.vibrate)navigator.vibrate(16);
-       if(placedCount>=totalTiles){
-        $('arrangeHint').textContent='Happy New Year 2027';
-        setTimeout(()=>$('keyBtn').classList.add('showKey'),500);
-        for(let k=0;k<5;k++)setTimeout(()=>rocket(innerWidth*(.15+Math.random()*.7),innerHeight*(.16+Math.random()*.3)),k*220);
-       }
-      }else{el.style.transform=`rotate(${-18+Math.random()*36}deg)`}
-     };
-     el.addEventListener('pointermove',move);el.addEventListener('pointerup',up);
-    });
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.id='clines';
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);box.appendChild(svg);
+ const cx=W/2,cy=H*.34,R=Math.min(W,H)*.34,r=R*.42,pts=[];
+ for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rad=i%2?r:R;pts.push([cx+Math.cos(a)*rad,cy+Math.sin(a)*rad])}
+ pts.push(pts[0]);totalTiles=pts.length;
+ let prev=null;
+ pts.forEach((pt,i)=>{
+  const el=document.createElement('div');el.className='cstar'+(i===0?' next':'');
+  el.style.left=pt[0]+'px';el.style.top=pt[1]+'px';box.appendChild(el);
+  el.addEventListener('pointerdown',e=>{
+   e.stopPropagation();
+   if(i!==placedCount)return;
+   el.classList.remove('next');el.classList.add('done');
+   if(prev){
+    const line=document.createElementNS('http://www.w3.org/2000/svg','line');
+    line.setAttribute('x1',prev[0]);line.setAttribute('y1',prev[1]);
+    line.setAttribute('x2',pt[0]);line.setAttribute('y2',pt[1]);
+    line.setAttribute('stroke','rgba(255,217,122,.9)');line.setAttribute('stroke-width','2.5');
+    line.setAttribute('stroke-linecap','round');
+    const len=Math.hypot(pt[0]-prev[0],pt[1]-prev[1]);
+    line.style.strokeDasharray=len;line.style.strokeDashoffset=len;
+    line.style.transition='stroke-dashoffset .45s ease';
+    svg.appendChild(line);requestAnimationFrame(()=>line.style.strokeDashoffset=0);
    }
-   x+=size*.72;
+   prev=pt;placedCount++;
+   try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=520+placedCount*46;g.gain.setValueAtTime(.07,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.26);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+.28)}catch(err){}
+   if(navigator.vibrate)navigator.vibrate(14);
+   const stars=box.querySelectorAll('.cstar');
+   if(placedCount<totalTiles)stars[placedCount].classList.add('next');
+   else{
+    $('arrangeHint').textContent='Happy New Year 2027';
+    setTimeout(()=>{done.style.opacity=1;$('keyBtn').classList.add('showKey')},520);
+    for(let k=0;k<6;k++)setTimeout(()=>rocket(innerWidth*(.12+Math.random()*.76),innerHeight*(.14+Math.random()*.32)),k*200);
+   }
   });
  });
 }

@@ -6,7 +6,11 @@ body{font-family:Inter,system-ui,sans-serif;color:#fff;background:radial-gradien
 #stars,#fx{position:fixed;inset:0;width:100%;height:100%}#fx{pointer-events:none;z-index:7}
 .center{position:relative;height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;z-index:2;padding:20px;text-align:center}
 #hello{font-family:Fraunces,serif;font-weight:900;font-size:clamp(2.4rem,10vw,5.5rem);line-height:1;text-shadow:0 10px 44px rgba(0,0,0,.5)}
-#hello span{display:block;color:#ffd97a;font-size:.62em;margin-top:.25em}
+#hello span{display:block;font-size:1.18em;margin-top:.12em;background:linear-gradient(100deg,#fff6cf 10%,#ffd23e 35%,#ff9d00 52%,#ffe98a 70%,#fff6cf 92%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px rgba(255,196,60,.55)) drop-shadow(0 12px 34px rgba(0,0,0,.5));animation:shine 3.2s linear infinite,floaty 3.4s ease-in-out infinite}
+#hello span i{display:inline-block;font-style:normal;animation:pop .8s cubic-bezier(.2,1.6,.35,1) both}
+@keyframes shine{to{background-position:-220% 0}}
+@keyframes floaty{50%{transform:translateY(-7px)}}
+@keyframes pop{0%{opacity:0;transform:translateY(26px) scale(.6) rotate(-6deg)}100%{opacity:1;transform:none}}
 #bombWrap{touch-action:none;position:relative;width:min(52vw,240px);aspect-ratio:1;cursor:pointer}
 #ring{position:absolute;inset:-14px;border-radius:50%;background:conic-gradient(#ffd97a calc(var(--p,0)*1turn),rgba(255,255,255,.14) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px))}
 #bomb{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 22px 30px rgba(0,0,0,.55));will-change:transform;pointer-events:none}
@@ -24,7 +28,7 @@ body{font-family:Inter,system-ui,sans-serif;color:#fff;background:radial-gradien
 </style></head><body>
 <canvas id="stars"></canvas>
 <main class="center" id="scene">
- <div id="hello">Hello Dear<span id="name">Friend</span></div>
+ <div id="hello">Hey<span id="name">Friend</span></div>
  <div id="bombWrap"><div id="ring"></div><img id="bomb" src="bomb.png" alt="Bomb" draggable="false"></div>
  <div id="hint">Press and hold the bomb</div>
 </main>
@@ -36,7 +40,7 @@ const q=new URLSearchParams(location.search);
 let person=(q.get('name')||decodeURIComponent(location.pathname.split('/').filter(Boolean).pop()||'')).replace(/[-_]+/g,' ').trim();
 if(/index|story|simple|page|bomb/i.test(person))person='';
 person=person?person.replace(/\b\w/g,c=>c.toUpperCase()):'Friend';
-$('name').textContent=person;$('forName').textContent='For '+person;
+$('name').innerHTML=[...person].map((ch,i)=>`<i style="animation-delay:${i*70}ms">${ch===' '?'&nbsp;':ch}</i>`).join('');$('forName').textContent='For '+person;
 const sc=$('stars'),sx=sc.getContext('2d');let stars=[];
 function sizeStars(){sc.width=innerWidth*devicePixelRatio;sc.height=innerHeight*devicePixelRatio;stars=Array.from({length:170},()=>({x:Math.random()*sc.width,y:Math.random()*sc.height,r:Math.random()*1.7+.4,p:Math.random()*6.28,v:(Math.random()*.35+.12)*devicePixelRatio,sw:Math.random()*1.4+.4}))}
 sizeStars();addEventListener('resize',sizeStars);
@@ -58,25 +62,44 @@ function rocket(tx,ty){const x=tx!==undefined?tx*devicePixelRatio:(.1+Math.rando
  parts=parts.filter(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.085*devicePixelRatio;p.vx*=.986;p.life-=p.decay;c.globalAlpha=Math.max(p.life,0);c.fillStyle=p.col;c.beginPath();c.arc(p.x,p.y,p.r,0,6.29);c.fill();return p.life>0});
  c.globalAlpha=1;requestAnimationFrame(drawFx)})();
 let actx=null;
-function boomSound(){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const dur=1.2,n=actx.sampleRate*dur,buf=actx.createBuffer(1,n,actx.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,1.6);const s=actx.createBufferSource();s.buffer=buf;const f=actx.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(900,actx.currentTime);f.frequency.exponentialRampToValueAtTime(60,actx.currentTime+dur);const g=actx.createGain();g.gain.setValueAtTime(.9,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+dur);s.connect(f).connect(g).connect(actx.destination);s.start();
- const o=actx.createOscillator(),og=actx.createGain();o.frequency.setValueAtTime(110,actx.currentTime);o.frequency.exponentialRampToValueAtTime(32,actx.currentTime+1);og.gain.setValueAtTime(.5,actx.currentTime);og.gain.exponentialRampToValueAtTime(.001,actx.currentTime+1);o.connect(og).connect(actx.destination);o.start();o.stop(actx.currentTime+1)}catch(e){}}
+function boomSound(){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime;
+ const master=actx.createGain();master.gain.value=.95;const comp=actx.createDynamicsCompressor();master.connect(comp).connect(actx.destination);
+ function noiseBurst(dur,f0,f1,vol,type='lowpass',delay=0){const n=Math.floor(actx.sampleRate*dur),buf=actx.createBuffer(1,n,actx.sampleRate),d=buf.getChannelData(0);
+  for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,1.35);
+  const s=actx.createBufferSource();s.buffer=buf;const f=actx.createBiquadFilter();f.type=type;
+  f.frequency.setValueAtTime(f0,t+delay);f.frequency.exponentialRampToValueAtTime(Math.max(f1,20),t+delay+dur);
+  const g=actx.createGain();g.gain.setValueAtTime(vol,t+delay);g.gain.exponentialRampToValueAtTime(.001,t+delay+dur);
+  s.connect(f).connect(g).connect(master);s.start(t+delay)}
+ noiseBurst(.16,9000,1800,.85,'highpass');
+ noiseBurst(1.5,1400,45,1.0);
+ noiseBurst(2.2,320,38,.75,'lowpass',.05);
+ noiseBurst(.7,5200,900,.28,'bandpass',.12);
+ const o=actx.createOscillator(),og=actx.createGain();o.type='sine';
+ o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(28,t+1.35);
+ og.gain.setValueAtTime(.9,t);og.gain.exponentialRampToValueAtTime(.001,t+1.45);
+ o.connect(og).connect(master);o.start(t);o.stop(t+1.5);
+ const o2=actx.createOscillator(),og2=actx.createGain();o2.type='triangle';
+ o2.frequency.setValueAtTime(64,t+.03);o2.frequency.exponentialRampToValueAtTime(30,t+1.8);
+ og2.gain.setValueAtTime(.55,t+.03);og2.gain.exponentialRampToValueAtTime(.001,t+1.9);
+ o2.connect(og2).connect(master);o2.start(t+.03);o2.stop(t+2)}catch(e){}}
 const wrap=$('bombWrap'),bomb=$('bomb'),ring=$('ring'),flash=$('flash');
-let holding=false,start=0,raf=0,done=false;const HOLD=1500;
+let holding=false,start=0,raf=0,done=false,songStarted=false;const HOLD=1500;
 function frame(t){if(!holding)return;const p=Math.min((t-start)/HOLD,1);ring.style.setProperty('--p',p);
  const amp=2+p*13,rot=(Math.random()-.5)*p*9;
  bomb.style.transform=`translate(${(Math.random()-.5)*amp}px,${(Math.random()-.5)*amp}px) rotate(${rot}deg) scale(${1+p*.16})`;
  bomb.style.filter=`drop-shadow(0 22px 30px rgba(0,0,0,.55)) drop-shadow(0 0 ${p*44}px rgba(255,190,40,${p}))`;
+ if(p>=.8&&!songStarted){songStarted=true;const song=$('song');song.currentTime=0;song.play().catch(()=>{})}
  if(p>=1){blast();return}raf=requestAnimationFrame(frame)}
 function begin(e){if(done)return;e.preventDefault();holding=true;start=performance.now();
  if(navigator.vibrate)navigator.vibrate([60,40,60,40,90,40,140,40,220,40,420]);
  $('hint').textContent='Hold it...';raf=requestAnimationFrame(frame)}
 function cancel(){if(done||!holding)return;holding=false;cancelAnimationFrame(raf);if(navigator.vibrate)navigator.vibrate(0);
- ring.style.setProperty('--p',0);bomb.style.transform='';bomb.style.filter='';$('hint').textContent='Press and hold the bomb'}
+ ring.style.setProperty('--p',0);bomb.style.transform='';bomb.style.filter='';$('hint').textContent='Press and hold the bomb';if(songStarted){songStarted=false;const song=$('song');song.pause();song.currentTime=0}}
 function blast(){holding=false;done=true;if(navigator.vibrate)navigator.vibrate([180,60,500]);
  const r=wrap.getBoundingClientRect();
  flash.style.transition='none';flash.style.opacity=1;
  requestAnimationFrame(()=>{flash.style.transition='opacity 1.15s ease-out';flash.style.opacity=0});
- boomSound();const song=$('song');song.currentTime=0;setTimeout(()=>song.play().catch(()=>{}),380);burst(r.left+r.width/2,r.top+r.height/2,260,13);
+ boomSound();burst(r.left+r.width/2,r.top+r.height/2,260,13);
  $('scene').classList.add('hidden');
  const fin=$('final');fin.style.opacity=1;fin.style.pointerEvents='auto';fin.classList.remove('show');void fin.offsetWidth;fin.classList.add('show');
  for(let i=0;i<8;i++)setTimeout(rocket,350+i*420);
@@ -85,6 +108,6 @@ wrap.addEventListener('pointerdown',begin);
 addEventListener('pointerup',cancel);addEventListener('pointercancel',cancel);
 wrap.addEventListener('contextmenu',e=>e.preventDefault());
 $('final').addEventListener('pointerdown',e=>{if(!done||e.target.id==='again')return;rocket(e.clientX,e.clientY);try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.setValueAtTime(500,actx.currentTime);o.frequency.exponentialRampToValueAtTime(1500,actx.currentTime+.45);g.gain.setValueAtTime(.06,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.5);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+.5)}catch(err){}});
-$('again').onclick=()=>{done=false;const song=$('song');song.pause();song.currentTime=0;const fin=$('final');fin.style.opacity=0;fin.style.pointerEvents='none';fin.classList.remove('show');
- $('scene').classList.remove('hidden');ring.style.setProperty('--p',0);bomb.style.transform='';bomb.style.filter='';$('hint').textContent='Press and hold the bomb'};
+$('again').onclick=()=>{done=false;songStarted=false;const song=$('song');song.pause();song.currentTime=0;const fin=$('final');fin.style.opacity=0;fin.style.pointerEvents='none';fin.classList.remove('show');
+ $('scene').classList.remove('hidden');ring.style.setProperty('--p',0);bomb.style.transform='';bomb.style.filter='';$('hint').textContent='Press and hold the bomb';if(songStarted){songStarted=false;const song=$('song');song.pause();song.currentTime=0}};
 </script></body></html>

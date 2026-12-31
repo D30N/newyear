@@ -3,16 +3,16 @@
 <meta name="description" content="A New Year greeting for you">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
 <style>
-*{margin:0;padding:0;box-sizing:border-box}html,body{height:100%;background:transparent;overflow:hidden;font-family:Inter,sans-serif}
-#stage{position:fixed;inset:0;background:transparent}
+*{margin:0;padding:0;box-sizing:border-box}html,body{height:100%;background:#0a1128;overflow:hidden;font-family:Inter,sans-serif}
+#stage{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 30%,#16265c 0%,#0a1128 65%)}
 #greet{position:absolute;top:34%;left:50%;transform:translate(-50%,-50%);text-align:center;width:94%;perspective:900px;z-index:2}
-#title{font-family:Fraunces,serif;font-size:clamp(36px,9vw,82px);font-weight:700;color:#1a1a2e;line-height:1.15;transition:transform .65s cubic-bezier(.2,.7,.3,1.2),opacity .3s}
+#title{font-family:Fraunces,serif;font-size:clamp(36px,9vw,82px);font-weight:700;color:#ffffff;line-height:1.15;transition:transform .65s cubic-bezier(.2,.7,.3,1.2),opacity .3s}
 #title.flip{transform:rotateX(90deg);opacity:0}
-#title.gold{color:#b8860b}
-#sub{margin-top:14px;font-size:clamp(14px,3.5vw,19px);color:#666;opacity:0;transition:opacity 1s}
+#title.gold{color:#f5c542}
+#sub{margin-top:14px;font-size:clamp(14px,3.5vw,19px);color:#c9d4f2;opacity:0;transition:opacity 1s}
 #cv{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(1100px,100vw);aspect-ratio:16/9;max-height:62vh}
 #tap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:transparent;cursor:pointer;z-index:5}
-#tap span{margin-top:38vh;background:#1a1a2e;color:#fff;padding:13px 30px;border-radius:999px;font-size:15px;letter-spacing:.04em;box-shadow:0 8px 24px rgba(0,0,0,.25);animation:pulse 1.6s infinite}
+#tap span{margin-top:38vh;background:#f5c542;color:#0a1128;font-weight:600;padding:13px 30px;border-radius:999px;font-size:15px;letter-spacing:.04em;box-shadow:0 8px 24px rgba(0,0,0,.25);animation:pulse 1.6s infinite}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
 </style></head><body>
 <div id="stage">

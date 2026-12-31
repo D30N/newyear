@@ -42,6 +42,16 @@ body{font-family:Inter,system-ui,sans-serif;color:#fff;background:radial-gradien
 #wishCard .last{margin-top:20px;font-weight:800;color:#ffd97a;text-shadow:0 0 18px rgba(255,200,60,.55)}
 #wishClose{margin-top:10px;padding:10px 26px;border:0;border-radius:999px;background:linear-gradient(180deg,#ffd97a,#e8a93d);color:#2a1c05;font:700 15px Inter;cursor:pointer}
 .hidden{display:none!important}
+
+#arrangeHint{font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:13px;color:rgba(255,255,255,.8);margin-bottom:8px;animation:pulse 1.8s ease-in-out infinite}
+#letters{position:relative;width:min(94vw,560px);height:52dvh;touch-action:none}
+.slot{position:absolute;display:flex;align-items:center;justify-content:center;border:1.5px dashed rgba(255,217,122,.35);border-radius:12px;color:rgba(255,217,122,.28);font-family:Fraunces,serif;font-weight:900}
+.tile{position:absolute;display:flex;align-items:center;justify-content:center;border-radius:12px;background:linear-gradient(160deg,rgba(255,243,196,.22),rgba(245,166,35,.16));border:1.5px solid rgba(255,217,122,.65);color:#ffe27a;font-family:Fraunces,serif;font-weight:900;text-shadow:0 0 18px rgba(255,200,60,.8);cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;box-shadow:0 8px 26px rgba(0,0,0,.35);transition:box-shadow .25s;z-index:3}
+.tile.placed{cursor:default;background:linear-gradient(180deg,#fffbe8,#ffe27a 55%,#f5a623);color:#7a4d00;text-shadow:none;box-shadow:0 0 26px rgba(255,205,70,.75)}
+.tile.drag{cursor:grabbing;z-index:6;box-shadow:0 16px 40px rgba(0,0,0,.5),0 0 30px rgba(255,205,70,.7)}
+#keyBtn{opacity:0;pointer-events:none;transform:scale(.6);transition:opacity .6s,transform .6s cubic-bezier(.2,1.4,.4,1)}
+#keyBtn.showKey{opacity:1;pointer-events:auto;transform:scale(1)}
+#keyBtn.squeeze{transition:transform .65s cubic-bezier(.25,.8,.35,1)}
 </style></head><body>
 <canvas id="stars"></canvas>
 <main class="center" id="scene">
@@ -50,7 +60,7 @@ body{font-family:Inter,system-ui,sans-serif;color:#fff;background:radial-gradien
  <div id="hint">Press and hold the bomb</div>
 </main>
 <div id="flash"></div><audio id="song" src="song.mp3" preload="auto"></audio><canvas id="fx"></canvas>
-<section id="final"><h1>HAPPY<br>NEW YEAR</h1><div class="year">2027</div><button id="keyBtn" aria-label="Open wish"><span style="display:inline-block;transform:rotate(45deg)">🗝️</span></button></section><div id="wishCard"><div class="card"><p>തിരക്കിനിടയിൽ സ്വയം സ്നേഹിക്കാൻ മറക്കാതിരിക്കട്ടെ..</p><p>പാതി വഴിയിൽ നിലച്ച സ്വപ്നങ്ങൾക്ക് പുതുവർഷത്തിൽ ചിറകുകൾ മുളയ്ക്കട്ടെ..</p><p>മറ്റുള്ളവർക്ക് നമ്മളാൽ കഴിയുന്ന നന്മകൾ ചെയ്യാൻ കഴിയട്ടെ...</p><p>നമ്മുടെ സാമീപ്യം കൊണ്ട് മറ്റുള്ളവർക്ക് ആശ്വാസം ആവാൻ കഴിയട്ടെ..</p><p class="last" id="wishLast"></p><button id="wishClose">Close</button></div></div>
+<section id="final"><div id="arrangeHint">Drag the letters into place</div><div id="letters"></div><button id="keyBtn" aria-label="Open wish"><span style="display:inline-block;transform:rotate(45deg)">🗝️</span></button></section><div id="wishCard"><div class="card"><p>തിരക്കിനിടയിൽ സ്വയം സ്നേഹിക്കാൻ മറക്കാതിരിക്കട്ടെ..</p><p>പാതി വഴിയിൽ നിലച്ച സ്വപ്നങ്ങൾക്ക് പുതുവർഷത്തിൽ ചിറകുകൾ മുളയ്ക്കട്ടെ..</p><p>മറ്റുള്ളവർക്ക് നമ്മളാൽ കഴിയുന്ന നന്മകൾ ചെയ്യാൻ കഴിയട്ടെ...</p><p>നമ്മുടെ സാമീപ്യം കൊണ്ട് മറ്റുള്ളവർക്ക് ആശ്വാസം ആവാൻ കഴിയട്ടെ..</p><p class="last" id="wishLast"></p><button id="wishClose">Close</button></div></div>
 <script>
 const $=id=>document.getElementById(id);
 const q=new URLSearchParams(location.search);
@@ -118,7 +128,7 @@ function blast(){holding=false;done=true;if(navigator.vibrate)navigator.vibrate(
  requestAnimationFrame(()=>{flash.style.transition='opacity 1.15s ease-out';flash.style.opacity=0});
  boomSound();burst(r.left+r.width/2,r.top+r.height/2,260,13);
  $('scene').classList.add('hidden');
- const fin=$('final');fin.style.opacity=1;fin.style.pointerEvents='auto';fin.classList.remove('show');void fin.offsetWidth;fin.classList.add('show');
+ const fin=$('final');fin.style.opacity=1;fin.style.pointerEvents='auto';fin.classList.remove('show');void fin.offsetWidth;fin.classList.add('show');totalTiles=0;buildLetters();
  for(let i=0;i<8;i++)setTimeout(rocket,350+i*420);
 }
 wrap.addEventListener('pointerdown',begin);
@@ -175,13 +185,62 @@ function malayalamDative(ml){
  return ml+'നും';
 }
 $('wishLast').textContent=person+'നും കുടുംബത്തിനും എന്റെ പുതുവത്സരാശംസകൾ';
+
+const ROWS=['HAPPY','NEW YEAR','2027'];let placedCount=0,totalTiles=0;
+function buildLetters(){
+ const box=$('letters');box.innerHTML='';placedCount=0;
+ const W=box.clientWidth,H=box.clientHeight;
+ const rowH=H/3.4;
+ ROWS.forEach((row,ri)=>{
+  const chars=[...row].filter(c=>c!==' ');
+  const size=Math.min(rowH*.82,(W*.92)/Math.max(...ROWS.map(r=>r.replace(/ /g,'').length))*.94);
+  const totalW=chars.length*size*1.08;let x=(W-totalW)/2;const y=ri*rowH+6;
+  chars.forEach(ch=>{
+   const slot=document.createElement('div');slot.className='slot';slot.textContent=ch;
+   slot.style.width=slot.style.height=size+'px';slot.style.left=x+'px';slot.style.top=y+'px';slot.style.fontSize=(size*.62)+'px';
+   box.appendChild(slot);
+   const tile=document.createElement('div');tile.className='tile';tile.textContent=ch;
+   tile.style.width=tile.style.height=size+'px';tile.style.fontSize=(size*.62)+'px';
+   const sx=10+Math.random()*(W-size-20),sy=H*.62+Math.random()*(H*.34-size);
+   tile.style.left=sx+'px';tile.style.top=sy+'px';
+   tile.style.transform=`rotate(${-24+Math.random()*48}deg)`;
+   tile.dataset.tx=x;tile.dataset.ty=y;tile.dataset.ch=ch;
+   box.appendChild(tile);totalTiles++;
+   x+=size*1.08;
+   tile.addEventListener('pointerdown',e=>{
+    if(tile.classList.contains('placed'))return;
+    e.stopPropagation();tile.setPointerCapture(e.pointerId);tile.classList.add('drag');
+    const r=tile.getBoundingClientRect(),ox=e.clientX-r.left,oy=e.clientY-r.top,br=box.getBoundingClientRect();
+    const move=ev=>{tile.style.left=(ev.clientX-br.left-ox)+'px';tile.style.top=(ev.clientY-br.top-oy)+'px';tile.style.transform='rotate(0deg) scale(1.08)'};
+    const up=ev=>{
+     tile.removeEventListener('pointermove',move);tile.removeEventListener('pointerup',up);tile.classList.remove('drag');
+     const dx=parseFloat(tile.style.left)-parseFloat(tile.dataset.tx),dy=parseFloat(tile.style.top)-parseFloat(tile.dataset.ty);
+     if(Math.hypot(dx,dy)<size*.85){
+      tile.style.transition='left .3s cubic-bezier(.2,1.3,.4,1),top .3s cubic-bezier(.2,1.3,.4,1),transform .3s';
+      tile.style.left=tile.dataset.tx+'px';tile.style.top=tile.dataset.ty+'px';tile.style.transform='rotate(0deg)';
+      tile.classList.add('placed');placedCount++;
+      try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=620+placedCount*36;g.gain.setValueAtTime(.07,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.22);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+.24)}catch(err){}
+      if(navigator.vibrate)navigator.vibrate(16);
+      if(placedCount>=totalTiles){
+       $('arrangeHint').textContent='Happy New Year 2027';
+       document.querySelectorAll('.slot').forEach(el=>el.style.opacity=0);
+       setTimeout(()=>$('keyBtn').classList.add('showKey'),450);
+       for(let i=0;i<5;i++)setTimeout(()=>rocket(innerWidth*(.15+Math.random()*.7),innerHeight*(.18+Math.random()*.3)),i*220);
+      }
+     }else{tile.style.transform=`rotate(${-16+Math.random()*32}deg)`}
+    };
+    tile.addEventListener('pointermove',move);tile.addEventListener('pointerup',up);
+   });
+  });
+ });
+}
 let keyTaps=0,keyHold=0,keyPopped=false;
 function popKey(){
  if(keyPopped)return;keyPopped=true;const btn=$('keyBtn');btn.classList.remove('squeeze','wobble');btn.classList.add('pop');
  const r=btn.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
  for(let i=0;i<44;i++){const d=document.createElement('div');d.className='dropBit';const sz=4+Math.random()*16;d.style.width=d.style.height=sz+'px';d.style.left=(cx-sz/2)+'px';d.style.top=(cy-sz/2)+'px';document.body.appendChild(d);
   const a=Math.random()*Math.PI*2,dist=80+Math.random()*190;
-  d.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${Math.cos(a)*dist}px,${Math.sin(a)*dist+110}px) scale(.2)`,opacity:0}],{duration:750+Math.random()*450,easing:'cubic-bezier(.17,.67,.35,1)'}).onfinish=()=>d.remove()}
+  d.animate([{transform:'translate(0,0) scale(1)',opacity:1,offset:0},{transform:`translate(${Math.cos(a)*dist*.72}px,${Math.sin(a)*dist*.72-46}px) scale(.85)`,opacity:1,offset:.45},{transform:`translate(${Math.cos(a)*dist}px,${Math.sin(a)*dist+150}px) scale(.18)`,opacity:0,offset:1}],{duration:900+Math.random()*500,easing:'cubic-bezier(.22,.61,.36,1)'}).onfinish=()=>d.remove()}
  for(let i=0;i<3;i++){const ring=document.createElement('div');ring.className='ripple';ring.style.left=(cx-44)+'px';ring.style.top=(cy-44)+'px';ring.style.width=ring.style.height='88px';document.body.appendChild(ring);
   ring.animate([{transform:'scale(.6)',opacity:.9},{transform:'scale(3.4)',opacity:0}],{duration:700+i*180,delay:i*110,easing:'ease-out'}).onfinish=()=>ring.remove()}
  try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.setValueAtTime(300,actx.currentTime);o.frequency.exponentialRampToValueAtTime(1200,actx.currentTime+.18);g.gain.setValueAtTime(.12,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.28);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+.3)}catch(err){}

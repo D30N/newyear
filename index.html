@@ -1,46 +1,81 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Happy New Year</title>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>Happy New Year 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,900&family=Inter:wght@600;700&display=swap" rel="stylesheet">
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-html,body{height:100%;overflow:hidden}
-body{background:radial-gradient(ellipse at 50% 35%,#16265c 0%,#0a1128 70%);display:flex;align-items:center;justify-content:center;font-family:Fraunces,serif}
-#stars{position:fixed;inset:0;pointer-events:none}
-#wrap{text-align:center;width:94%;perspective:1000px;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;padding:20px 0}
-h1{font-size:clamp(42px,11vw,96px);font-weight:700;letter-spacing:.06em;line-height:1.18;color:#fff;transition:transform .7s cubic-bezier(.2,.7,.3,1.15),opacity .32s;text-shadow:0 4px 30px rgba(0,0,0,.35)}
-h1.flip{transform:rotateX(90deg) scale(.96);opacity:0}
-h1.gold{color:#f5c542;text-shadow:0 0 42px rgba(245,197,66,.45)}
-#hint{margin-top:26px;font-family:Georgia,serif;font-style:italic;font-size:15px;color:#93a5d8;letter-spacing:.14em;animation:pulse 1.8s infinite;transition:opacity .6s}
-@keyframes pulse{0%,100%{opacity:.45}50%{opacity:1}}
-.spark{position:fixed;width:6px;height:6px;border-radius:50%;pointer-events:none;z-index:5}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}html,body{height:100%;overflow:hidden}
+body{font-family:Inter,system-ui,sans-serif;color:#fff;background:radial-gradient(120% 90% at 50% 0%,#1b2a5e,#0a1128 58%,#050914);touch-action:none;user-select:none;-webkit-user-select:none}
+#stars,#fx{position:fixed;inset:0;width:100%;height:100%}#fx{pointer-events:none;z-index:7}
+.center{position:relative;height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;z-index:2;padding:20px;text-align:center}
+#hello{font-family:Fraunces,serif;font-weight:900;font-size:clamp(2.4rem,10vw,5.5rem);line-height:1;text-shadow:0 10px 44px rgba(0,0,0,.5)}
+#hello span{display:block;color:#ffd97a;font-size:.62em;margin-top:.25em}
+#bombWrap{position:relative;width:min(52vw,240px);aspect-ratio:1;cursor:pointer}
+#ring{position:absolute;inset:-14px;border-radius:50%;background:conic-gradient(#ffd97a calc(var(--p,0)*1turn),rgba(255,255,255,.14) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px))}
+#bomb{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 22px 30px rgba(0,0,0,.55));will-change:transform;pointer-events:none}
+#hint{font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:13px;color:rgba(255,255,255,.75);animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.4}}
+#flash{position:fixed;inset:0;background:radial-gradient(circle at 50% 52%,#ffffff 0%,#fff6cf 34%,#ffd23e 62%,#ff9d00 100%);opacity:0;z-index:6;pointer-events:none}
+#final{position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;opacity:0;pointer-events:none}
+#final h1{font-family:Fraunces,serif;font-weight:900;font-size:clamp(3rem,14vw,9rem);line-height:.98;background:linear-gradient(180deg,#fffbe8,#ffe27a 48%,#f5a623);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 26px rgba(255,205,70,.75)) drop-shadow(0 14px 44px rgba(0,0,0,.5))}
+#final .year{font-family:Fraunces,serif;font-weight:900;font-size:clamp(2rem,9vw,5rem);color:#fff;text-shadow:0 0 24px rgba(255,217,122,.95),0 0 60px rgba(255,170,0,.6);margin-top:.15em}
+#final .for{margin-top:22px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.85);font-size:14px}
+.show{animation:reveal 1.1s cubic-bezier(.16,1,.3,1) both}
+@keyframes reveal{0%{opacity:0;transform:scale(.82)}55%{opacity:1}100%{opacity:1;transform:scale(1)}}
+#again{margin-top:34px;padding:12px 22px;border:0;border-radius:999px;background:linear-gradient(180deg,#ffd97a,#e8a93d);color:#2a1c05;font:700 15px Inter;cursor:pointer;pointer-events:auto}
+.hidden{display:none!important}
 </style></head><body>
 <canvas id="stars"></canvas>
-<div id="wrap"><h1 id="title">HELLO DEAR<br>FRIEND</h1><div id="hint">tap</div></div>
+<main class="center" id="scene">
+ <div id="hello">Hello Dear<span id="name">Friend</span></div>
+ <div id="bombWrap"><div id="ring"></div><img id="bomb" src="bomb.png" alt="Bomb" draggable="false"></div>
+ <div id="hint">Press and hold the bomb</div>
+</main>
+<div id="flash"></div><canvas id="fx"></canvas>
+<section id="final"><h1>HAPPY<br>NEW YEAR</h1><div class="year">2027</div><div class="for" id="forName"></div><button id="again">Blast again</button></section>
 <script>
-const name=(()=>{const p=location.pathname.split('/').filter(Boolean).pop();const q=new URLSearchParams(location.search).get('name');let n=q||(p&&!p.includes('.')?decodeURIComponent(p):'FRIEND');return n.toUpperCase()})();
-const title=document.getElementById('title'),hint=document.getElementById('hint'),wrap=document.getElementById('wrap');
-title.innerHTML='HELLO DEAR<br>'+name;
-const cv=document.getElementById('stars'),ctx=cv.getContext('2d');let stars=[];
-function size(){cv.width=innerWidth;cv.height=innerHeight;stars=Array.from({length:110},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:Math.random()*1.4+.3,p:Math.random()*6.28}))}
-size();addEventListener('resize',size);
-(function loop(t){ctx.clearRect(0,0,cv.width,cv.height);for(const s of stars){ctx.globalAlpha=.35+.55*Math.abs(Math.sin(t/900+s.p));ctx.fillStyle='#dbe4ff';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,7);ctx.fill()}ctx.globalAlpha=1;requestAnimationFrame(loop)})(0);
-let done=false;
-wrap.addEventListener('click',()=>{
- if(done)return;done=true;hint.style.opacity=0;
- burst();
- title.classList.add('flip');
- setTimeout(()=>{title.innerHTML='HAPPY<br>NEW YEAR';title.classList.add('gold');title.classList.remove('flip');burst();setTimeout(burst,350)},360);
-});
-function burst(){
- const cx=innerWidth/2,cy=innerHeight/2,colors=['#f5c542','#ffffff','#ff7f50','#9b59b6','#3498db'];
- for(let i=0;i<70;i++){
-  const el=document.createElement('div');el.className='spark';
-  el.style.background=colors[i%colors.length];el.style.left=cx+'px';el.style.top=cy+'px';
-  document.body.appendChild(el);
-  const a=Math.random()*Math.PI*2,d=90+Math.random()*Math.min(innerWidth,innerHeight)*.42;
-  el.animate([{transform:'translate(0,0) scale(1)',opacity:1},
-   {transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d+70}px) scale(0)`,opacity:0}],
-   {duration:950+Math.random()*650,easing:'cubic-bezier(.15,.7,.3,1)'}).onfinish=()=>el.remove();
- }
+const $=id=>document.getElementById(id);
+const q=new URLSearchParams(location.search);
+let person=(q.get('name')||decodeURIComponent(location.pathname.split('/').filter(Boolean).pop()||'')).replace(/[-_]+/g,' ').trim();
+if(/index|story|simple|page|bomb/i.test(person))person='';
+person=person?person.replace(/\b\w/g,c=>c.toUpperCase()):'Friend';
+$('name').textContent=person;$('forName').textContent='For '+person;
+const sc=$('stars'),sx=sc.getContext('2d');let stars=[];
+function sizeStars(){sc.width=innerWidth*devicePixelRatio;sc.height=innerHeight*devicePixelRatio;stars=Array.from({length:150},()=>({x:Math.random()*sc.width,y:Math.random()*sc.height*.85,r:Math.random()*1.6+.4,p:Math.random()*6.28}))}
+sizeStars();addEventListener('resize',sizeStars);
+(function drawStars(t){sx.clearRect(0,0,sc.width,sc.height);for(const s of stars){sx.globalAlpha=.35+.6*Math.abs(Math.sin(t/900+s.p));sx.fillStyle='#ffe9b0';sx.beginPath();sx.arc(s.x,s.y,s.r*devicePixelRatio,0,6.29);sx.fill()}requestAnimationFrame(drawStars)})(0);
+const fx=$('fx'),c=fx.getContext('2d');let parts=[],rockets=[];
+function sizeFx(){fx.width=innerWidth*devicePixelRatio;fx.height=innerHeight*devicePixelRatio}sizeFx();addEventListener('resize',sizeFx);
+function burst(x,y,n=180,power=11){const cols=['#ffffff','#fff3c4','#ffd23e','#ff9d00','#ffe27a'];for(let i=0;i<n;i++){const a=Math.random()*6.29,v=(Math.random()*.9+.1)*power*devicePixelRatio;parts.push({x:x*devicePixelRatio,y:y*devicePixelRatio,vx:Math.cos(a)*v,vy:Math.sin(a)*v-2*devicePixelRatio,life:1,decay:.007+Math.random()*.011,col:cols[i%cols.length],r:(Math.random()*2.8+1)*devicePixelRatio})}}
+function rocket(){rockets.push({x:(.1+Math.random()*.8)*fx.width,y:fx.height,vy:-(11+Math.random()*4)*devicePixelRatio,target:(.12+Math.random()*.32)*fx.height})}
+(function drawFx(){c.clearRect(0,0,fx.width,fx.height);c.globalCompositeOperation='lighter';
+ rockets=rockets.filter(r=>{r.y+=r.vy;c.fillStyle='#ffe9b0';c.beginPath();c.arc(r.x,r.y,2.4*devicePixelRatio,0,6.29);c.fill();if(r.y<=r.target){burst(r.x/devicePixelRatio,r.y/devicePixelRatio,120,7.5);return false}return true});
+ parts=parts.filter(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.085*devicePixelRatio;p.vx*=.986;p.life-=p.decay;c.globalAlpha=Math.max(p.life,0);c.fillStyle=p.col;c.beginPath();c.arc(p.x,p.y,p.r,0,6.29);c.fill();return p.life>0});
+ c.globalAlpha=1;requestAnimationFrame(drawFx)})();
+let actx=null;
+function boomSound(){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const dur=1.2,n=actx.sampleRate*dur,buf=actx.createBuffer(1,n,actx.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,1.6);const s=actx.createBufferSource();s.buffer=buf;const f=actx.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(900,actx.currentTime);f.frequency.exponentialRampToValueAtTime(60,actx.currentTime+dur);const g=actx.createGain();g.gain.setValueAtTime(.9,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+dur);s.connect(f).connect(g).connect(actx.destination);s.start();
+ const o=actx.createOscillator(),og=actx.createGain();o.frequency.setValueAtTime(110,actx.currentTime);o.frequency.exponentialRampToValueAtTime(32,actx.currentTime+1);og.gain.setValueAtTime(.5,actx.currentTime);og.gain.exponentialRampToValueAtTime(.001,actx.currentTime+1);o.connect(og).connect(actx.destination);o.start();o.stop(actx.currentTime+1)}catch(e){}}
+const wrap=$('bombWrap'),bomb=$('bomb'),ring=$('ring'),flash=$('flash');
+let holding=false,start=0,raf=0,done=false;const HOLD=1500;
+function frame(t){if(!holding)return;const p=Math.min((t-start)/HOLD,1);ring.style.setProperty('--p',p);
+ const amp=2+p*13,rot=(Math.random()-.5)*p*9;
+ bomb.style.transform=`translate(${(Math.random()-.5)*amp}px,${(Math.random()-.5)*amp}px) rotate(${rot}deg) scale(${1+p*.16})`;
+ bomb.style.filter=`drop-shadow(0 22px 30px rgba(0,0,0,.55)) drop-shadow(0 0 ${p*44}px rgba(255,190,40,${p}))`;
+ if(p>=1){blast();return}raf=requestAnimationFrame(frame)}
+function begin(e){if(done)return;e.preventDefault();holding=true;start=performance.now();
+ if(navigator.vibrate)navigator.vibrate([60,40,60,40,90,40,140,40,220,40,420]);
+ $('hint').textContent='Hold it...';raf=requestAnimationFrame(frame)}
+function cancel(){if(done||!holding)return;holding=false;cancelAnimationFrame(raf);if(navigator.vibrate)navigator.vibrate(0);
+ ring.style.setProperty('--p',0);bomb.style.transform='';bomb.style.filter='';$('hint').textContent='Press and hold the bomb'}
+function blast(){holding=false;done=true;if(navigator.vibrate)navigator.vibrate([180,60,500]);
+ const r=wrap.getBoundingClientRect();
+ flash.style.transition='none';flash.style.opacity=1;
+ requestAnimationFrame(()=>{flash.style.transition='opacity 1.15s ease-out';flash.style.opacity=0});
+ boomSound();burst(r.left+r.width/2,r.top+r.height/2,260,13);
+ $('scene').classList.add('hidden');
+ const fin=$('final');fin.style.opacity=1;fin.style.pointerEvents='auto';fin.classList.remove('show');void fin.offsetWidth;fin.classList.add('show');
+ for(let i=0;i<8;i++)setTimeout(rocket,350+i*420);
 }
+wrap.addEventListener('pointerdown',begin);
+addEventListener('pointerup',cancel);addEventListener('pointercancel',cancel);
+wrap.addEventListener('contextmenu',e=>e.preventDefault());
+$('again').onclick=()=>{done=false;const fin=$('final');fin.style.opacity=0;fin.style.pointerEvents='none';fin.classList.remove('show');
+ $('scene').classList.remove('hidden');ring.style.setProperty('--p',0);bomb.style.transform='';bomb.style.filter='';$('hint').textContent='Press and hold the bomb'};
 </script></body></html>

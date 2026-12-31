@@ -247,7 +247,7 @@ function buildLetters(){
   if(navigator.vibrate)navigator.vibrate(10);
   if(state.every((v,i)=>v===i)){
    finished=true;$('arrangeHint').textContent='Happy New Year 2027';
-   setTimeout(()=>{done.style.opacity=1;$('keyBtn').classList.add('showKey')},520);
+   setTimeout(()=>{done.style.opacity=1;$('keyBtn').classList.add('showKey')},520);setTimeout(()=>$('wishCard').classList.add('open'),1500);
    for(let k=0;k<6;k++)setTimeout(()=>rocket(innerWidth*(.12+Math.random()*.76),innerHeight*(.14+Math.random()*.32)),k*200);
   }
  }

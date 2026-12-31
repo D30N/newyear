@@ -52,6 +52,13 @@ body{font-family:Inter,system-ui,sans-serif;color:#fff;background:radial-gradien
 #keyBtn{opacity:0;pointer-events:none;transform:scale(.6);transition:opacity .6s,transform .6s cubic-bezier(.2,1.4,.4,1)}
 #keyBtn.showKey{opacity:1;pointer-events:auto;transform:scale(1)}
 #keyBtn.squeeze{transition:transform .65s cubic-bezier(.25,.8,.35,1)}
+
+#letters{height:56dvh}
+.jslot{position:absolute;border:1.5px dashed rgba(255,217,122,.35);border-radius:10px;background:rgba(255,255,255,.04)}
+.jpiece{position:absolute;border-radius:10px;background-image:url(bomb.png);background-color:rgba(10,17,40,.85);border:1.5px solid rgba(255,217,122,.7);box-shadow:0 10px 28px rgba(0,0,0,.45);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;z-index:3}
+.jpiece.placed{cursor:default;border-color:rgba(255,217,122,.25);box-shadow:none}
+.jpiece.drag{cursor:grabbing;z-index:6;box-shadow:0 18px 44px rgba(0,0,0,.55)}
+#puzzleDone{position:absolute;left:0;right:0;top:34%;text-align:center;font-family:Fraunces,serif;font-weight:900;font-size:clamp(2rem,9vw,4rem);line-height:1.05;background:linear-gradient(180deg,#fffbe8,#ffe27a 55%,#f5a623);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 24px rgba(255,205,70,.8));opacity:0;pointer-events:none;transition:opacity .7s;z-index:5}
 </style></head><body>
 <canvas id="stars"></canvas>
 <main class="center" id="scene">
@@ -60,7 +67,7 @@ body{font-family:Inter,system-ui,sans-serif;color:#fff;background:radial-gradien
  <div id="hint">Press and hold the bomb</div>
 </main>
 <div id="flash"></div><audio id="song" src="song.mp3" preload="auto"></audio><canvas id="fx"></canvas>
-<section id="final"><div id="arrangeHint">Drag the letters into place</div><div id="letters"></div><button id="keyBtn" aria-label="Open wish"><span style="display:inline-block;transform:rotate(45deg)">🗝️</span></button></section><div id="wishCard"><div class="card"><p>തിരക്കിനിടയിൽ സ്വയം സ്നേഹിക്കാൻ മറക്കാതിരിക്കട്ടെ..</p><p>പാതി വഴിയിൽ നിലച്ച സ്വപ്നങ്ങൾക്ക് പുതുവർഷത്തിൽ ചിറകുകൾ മുളയ്ക്കട്ടെ..</p><p>മറ്റുള്ളവർക്ക് നമ്മളാൽ കഴിയുന്ന നന്മകൾ ചെയ്യാൻ കഴിയട്ടെ...</p><p>നമ്മുടെ സാമീപ്യം കൊണ്ട് മറ്റുള്ളവർക്ക് ആശ്വാസം ആവാൻ കഴിയട്ടെ..</p><p class="last" id="wishLast"></p><button id="wishClose">Close</button></div></div>
+<section id="final"><div id="arrangeHint">Complete the puzzle</div><div id="letters"></div><button id="keyBtn" aria-label="Open wish"><span style="display:inline-block;transform:rotate(45deg)">🗝️</span></button></section><div id="wishCard"><div class="card"><p>തിരക്കിനിടയിൽ സ്വയം സ്നേഹിക്കാൻ മറക്കാതിരിക്കട്ടെ..</p><p>പാതി വഴിയിൽ നിലച്ച സ്വപ്നങ്ങൾക്ക് പുതുവർഷത്തിൽ ചിറകുകൾ മുളയ്ക്കട്ടെ..</p><p>മറ്റുള്ളവർക്ക് നമ്മളാൽ കഴിയുന്ന നന്മകൾ ചെയ്യാൻ കഴിയട്ടെ...</p><p>നമ്മുടെ സാമീപ്യം കൊണ്ട് മറ്റുള്ളവർക്ക് ആശ്വാസം ആവാൻ കഴിയട്ടെ..</p><p class="last" id="wishLast"></p><button id="wishClose">Close</button></div></div>
 <script>
 const $=id=>document.getElementById(id);
 const q=new URLSearchParams(location.search);
@@ -186,53 +193,50 @@ function malayalamDative(ml){
 }
 $('wishLast').textContent=person+'നും കുടുംബത്തിനും എന്റെ പുതുവത്സരാശംസകൾ';
 
-const ROWS=['HAPPY','NEW YEAR','2027'];let placedCount=0,totalTiles=0;
+let placedCount=0,totalTiles=9;
 function buildLetters(){
- const box=$('letters');box.innerHTML='';placedCount=0;
+ const box=$('letters');box.innerHTML='';placedCount=0;totalTiles=9;
  const W=box.clientWidth,H=box.clientHeight;
- const rowH=H/3.4;
- ROWS.forEach((row,ri)=>{
-  const chars=[...row].filter(c=>c!==' ');
-  const size=Math.min(rowH*.82,(W*.92)/Math.max(...ROWS.map(r=>r.replace(/ /g,'').length))*.94);
-  const totalW=chars.length*size*1.08;let x=(W-totalW)/2;const y=ri*rowH+6;
-  chars.forEach(ch=>{
-   const slot=document.createElement('div');slot.className='slot';slot.textContent=ch;
-   slot.style.width=slot.style.height=size+'px';slot.style.left=x+'px';slot.style.top=y+'px';slot.style.fontSize=(size*.62)+'px';
-   box.appendChild(slot);
-   const tile=document.createElement('div');tile.className='tile';tile.textContent=ch;
-   tile.style.width=tile.style.height=size+'px';tile.style.fontSize=(size*.62)+'px';
-   const sx=10+Math.random()*(W-size-20),sy=H*.62+Math.random()*(H*.34-size);
-   tile.style.left=sx+'px';tile.style.top=sy+'px';
-   tile.style.transform=`rotate(${-24+Math.random()*48}deg)`;
-   tile.dataset.tx=x;tile.dataset.ty=y;tile.dataset.ch=ch;
-   box.appendChild(tile);totalTiles++;
-   x+=size*1.08;
-   tile.addEventListener('pointerdown',e=>{
-    if(tile.classList.contains('placed'))return;
-    e.stopPropagation();tile.setPointerCapture(e.pointerId);tile.classList.add('drag');
-    const r=tile.getBoundingClientRect(),ox=e.clientX-r.left,oy=e.clientY-r.top,br=box.getBoundingClientRect();
-    const move=ev=>{tile.style.left=(ev.clientX-br.left-ox)+'px';tile.style.top=(ev.clientY-br.top-oy)+'px';tile.style.transform='rotate(0deg) scale(1.08)'};
-    const up=ev=>{
-     tile.removeEventListener('pointermove',move);tile.removeEventListener('pointerup',up);tile.classList.remove('drag');
-     const dx=parseFloat(tile.style.left)-parseFloat(tile.dataset.tx),dy=parseFloat(tile.style.top)-parseFloat(tile.dataset.ty);
-     if(Math.hypot(dx,dy)<size*.85){
-      tile.style.transition='left .3s cubic-bezier(.2,1.3,.4,1),top .3s cubic-bezier(.2,1.3,.4,1),transform .3s';
-      tile.style.left=tile.dataset.tx+'px';tile.style.top=tile.dataset.ty+'px';tile.style.transform='rotate(0deg)';
-      tile.classList.add('placed');placedCount++;
-      try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=620+placedCount*36;g.gain.setValueAtTime(.07,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.22);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+.24)}catch(err){}
-      if(navigator.vibrate)navigator.vibrate(16);
-      if(placedCount>=totalTiles){
-       $('arrangeHint').textContent='Happy New Year 2027';
-       document.querySelectorAll('.slot').forEach(el=>el.style.opacity=0);
-       setTimeout(()=>$('keyBtn').classList.add('showKey'),450);
-       for(let i=0;i<5;i++)setTimeout(()=>rocket(innerWidth*(.15+Math.random()*.7),innerHeight*(.18+Math.random()*.3)),i*220);
-      }
-     }else{tile.style.transform=`rotate(${-16+Math.random()*32}deg)`}
-    };
-    tile.addEventListener('pointermove',move);tile.addEventListener('pointerup',up);
-   });
+ const board=Math.min(W*.86,H*.62),piece=board/3,ox=(W-board)/2,oy=4;
+ const done=document.createElement('div');done.id='puzzleDone';done.innerHTML='HAPPY<br>NEW YEAR<br>2027';box.appendChild(done);
+ const order=[0,1,2,3,4,5,6,7,8].sort(()=>Math.random()-.5);
+ for(let i=0;i<9;i++){
+  const col=i%3,row=Math.floor(i/3),tx=ox+col*piece,ty=oy+row*piece;
+  const slot=document.createElement('div');slot.className='jslot';
+  slot.style.width=slot.style.height=piece+'px';slot.style.left=tx+'px';slot.style.top=ty+'px';box.appendChild(slot);
+  const el=document.createElement('div');el.className='jpiece';
+  el.style.width=el.style.height=piece+'px';
+  el.style.backgroundSize=board+'px '+board+'px';
+  el.style.backgroundPosition=(-col*piece)+'px '+(-row*piece)+'px';
+  const si=order[i],scol=si%3,srow=Math.floor(si/3);
+  const sx=ox+scol*piece+(Math.random()*14-7),sy=oy+board+18+srow*(piece*.62);
+  el.style.left=Math.max(0,Math.min(W-piece,sx))+'px';el.style.top=sy+'px';
+  el.style.transform=`rotate(${-14+Math.random()*28}deg)`;
+  el.dataset.tx=tx;el.dataset.ty=ty;box.appendChild(el);
+  el.addEventListener('pointerdown',e=>{
+   if(el.classList.contains('placed'))return;
+   e.stopPropagation();el.setPointerCapture(e.pointerId);el.classList.add('drag');
+   const r=el.getBoundingClientRect(),dx0=e.clientX-r.left,dy0=e.clientY-r.top,br=box.getBoundingClientRect();
+   const move=ev=>{el.style.left=(ev.clientX-br.left-dx0)+'px';el.style.top=(ev.clientY-br.top-dy0)+'px';el.style.transform='rotate(0deg) scale(1.05)'};
+   const up=()=>{
+    el.removeEventListener('pointermove',move);el.removeEventListener('pointerup',up);el.classList.remove('drag');
+    const dx=parseFloat(el.style.left)-tx,dy=parseFloat(el.style.top)-ty;
+    if(Math.hypot(dx,dy)<piece*.72){
+     el.style.transition='left .3s cubic-bezier(.2,1.3,.4,1),top .3s cubic-bezier(.2,1.3,.4,1),transform .3s';
+     el.style.left=tx+'px';el.style.top=ty+'px';el.style.transform='rotate(0deg)';el.classList.add('placed');placedCount++;
+     try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=560+placedCount*55;g.gain.setValueAtTime(.07,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.22);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+.24)}catch(err){}
+     if(navigator.vibrate)navigator.vibrate(16);
+     if(placedCount>=9){
+      $('arrangeHint').textContent='Puzzle complete';
+      document.querySelectorAll('.jslot').forEach(x=>x.style.opacity=0);
+      setTimeout(()=>{done.style.opacity=1;$('keyBtn').classList.add('showKey')},420);
+      for(let k=0;k<5;k++)setTimeout(()=>rocket(innerWidth*(.15+Math.random()*.7),innerHeight*(.16+Math.random()*.3)),k*220);
+     }
+    }else{el.style.transform=`rotate(${-12+Math.random()*24}deg)`}
+   };
+   el.addEventListener('pointermove',move);el.addEventListener('pointerup',up);
   });
- });
+ }
 }
 let keyTaps=0,keyHold=0,keyPopped=false;
 function popKey(){

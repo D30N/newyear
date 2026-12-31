@@ -165,7 +165,7 @@ function malayalamDative(ml){
  if(last==='്')return ml.slice(0,-1)+'ിനും';
  return ml+'നും';
 }
-$('wishLast').textContent=malayalamDative(toMalayalam(name))+' കുടുംബത്തിനും എന്റെ പുതുവത്സരാശംസകൾ';
+$('wishLast').textContent=malayalamDative(toMalayalam(person))+' കുടുംബത്തിനും എന്റെ പുതുവത്സരാശംസകൾ';
 $('keyBtn').onclick=e=>{e.stopPropagation();$('wishCard').classList.add('open')};
 $('wishClose').onclick=()=>$('wishCard').classList.remove('open');
 $('wishCard').addEventListener('pointerdown',e=>{if(e.target.id==='wishCard')$('wishCard').classList.remove('open')});

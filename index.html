@@ -73,6 +73,9 @@ body{font-family:Inter,system-ui,sans-serif;color:#fff;background:radial-gradien
 .cstar.done{opacity:.95;transform:scale(.82)}
 @keyframes starPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.45)}}
 #clines{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+
+.slideTile{position:absolute;border-radius:12px;background-image:url(puzzle.png);background-color:rgba(10,17,40,.88);border:1.5px solid rgba(255,217,122,.65);box-shadow:0 10px 26px rgba(0,0,0,.42);cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;transition:left .28s cubic-bezier(.25,.8,.35,1),top .28s cubic-bezier(.25,.8,.35,1);z-index:3}
+.slideSlot{position:absolute;border:1.5px dashed rgba(255,217,122,.30);border-radius:12px;background:rgba(255,255,255,.035)}
 </style></head><body>
 <canvas id="stars"></canvas>
 <main class="center" id="scene">
@@ -81,7 +84,7 @@ body{font-family:Inter,system-ui,sans-serif;color:#fff;background:radial-gradien
  <div id="hint">Press and hold the bomb</div>
 </main>
 <div id="flash"></div><audio id="song" src="song.mp3" preload="auto"></audio><canvas id="fx"></canvas>
-<section id="final"><div id="arrangeHint">Draw the star</div><div id="letters"></div><button id="keyBtn" aria-label="Open wish"><span style="display:inline-block;transform:rotate(45deg)">🗝️</span></button></section><div id="wishCard"><div class="card"><p>തിരക്കിനിടയിൽ സ്വയം സ്നേഹിക്കാൻ മറക്കാതിരിക്കട്ടെ..</p><p>പാതി വഴിയിൽ നിലച്ച സ്വപ്നങ്ങൾക്ക് പുതുവർഷത്തിൽ ചിറകുകൾ മുളയ്ക്കട്ടെ..</p><p>മറ്റുള്ളവർക്ക് നമ്മളാൽ കഴിയുന്ന നന്മകൾ ചെയ്യാൻ കഴിയട്ടെ...</p><p>നമ്മുടെ സാമീപ്യം കൊണ്ട് മറ്റുള്ളവർക്ക് ആശ്വാസം ആവാൻ കഴിയട്ടെ..</p><p class="last" id="wishLast"></p><button id="wishClose">Close</button></div></div>
+<section id="final"><div id="arrangeHint">Swipe to arrange</div><div id="letters"></div><button id="keyBtn" aria-label="Open wish"><span style="display:inline-block;transform:rotate(45deg)">🗝️</span></button></section><div id="wishCard"><div class="card"><p>തിരക്കിനിടയിൽ സ്വയം സ്നേഹിക്കാൻ മറക്കാതിരിക്കട്ടെ..</p><p>പാതി വഴിയിൽ നിലച്ച സ്വപ്നങ്ങൾക്ക് പുതുവർഷത്തിൽ ചിറകുകൾ മുളയ്ക്കട്ടെ..</p><p>മറ്റുള്ളവർക്ക് നമ്മളാൽ കഴിയുന്ന നന്മകൾ ചെയ്യാൻ കഴിയട്ടെ...</p><p>നമ്മുടെ സാമീപ്യം കൊണ്ട് മറ്റുള്ളവർക്ക് ആശ്വാസം ആവാൻ കഴിയട്ടെ..</p><p class="last" id="wishLast"></p><button id="wishClose">Close</button></div></div>
 <script>
 const $=id=>document.getElementById(id);
 const q=new URLSearchParams(location.search);
@@ -209,68 +212,65 @@ $('wishLast').textContent=person+'നും കുടുംബത്തിനു
 
 let placedCount=0,totalTiles=0;
 function buildLetters(){
- const box=$('letters');box.innerHTML='';placedCount=0;
+ const box=$('letters');box.innerHTML='';
  const W=box.clientWidth,H=box.clientHeight;
  const done=document.createElement('div');done.id='puzzleDone';done.innerHTML='HAPPY NEW YEAR<br>2027';box.appendChild(done);
- const cx=W/2,cy=H*.36,R=Math.min(W,H)*.36,r=R*.42,pts=[];
- for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rad=i%2?r:R;pts.push([cx+Math.cos(a)*rad,cy+Math.sin(a)*rad])}
- pts.push(pts[0]);
- const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.id='clines';
- svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.pointerEvents='auto';svg.style.touchAction='none';
- const guide=document.createElementNS('http://www.w3.org/2000/svg','polyline');
- guide.setAttribute('points',pts.map(p=>p.join(',')).join(' '));
- guide.setAttribute('fill','none');guide.setAttribute('stroke','rgba(255,217,122,.30)');
- guide.setAttribute('stroke-width','3');guide.setAttribute('stroke-dasharray','2 9');guide.setAttribute('stroke-linecap','round');
- svg.appendChild(guide);
- const glow=document.createElementNS('http://www.w3.org/2000/svg','polyline');
- glow.setAttribute('fill','none');glow.setAttribute('stroke','#ffe27a');
- glow.setAttribute('stroke-width','4.5');glow.setAttribute('stroke-linecap','round');glow.setAttribute('stroke-linejoin','round');
- glow.style.filter='drop-shadow(0 0 9px rgba(255,200,60,.95))';
- svg.appendChild(glow);
- pts.forEach(pt=>{
-  const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
-  c.setAttribute('cx',pt[0]);c.setAttribute('cy',pt[1]);c.setAttribute('r','7');
-  c.setAttribute('fill','#fff3c4');c.style.filter='drop-shadow(0 0 10px rgba(255,210,90,1))';
-  svg.appendChild(c);
- });
- box.appendChild(svg);
- let seg=0,drawing=false,finished=false;
- const drawn=[pts[0]];
- function nearSegment(x,y){
-  const a=pts[seg],b=pts[seg+1];if(!b)return false;
-  const vx=b[0]-a[0],vy=b[1]-a[1],len2=vx*vx+vy*vy;
-  let t=((x-a[0])*vx+(y-a[1])*vy)/len2;t=Math.max(0,Math.min(1,t));
-  const px=a[0]+vx*t,py=a[1]+vy*t;
-  return{d:Math.hypot(x-px,y-py),t,px,py};
+ const board=Math.min(W*.88,H*.66),piece=board/3,ox=(W-board)/2,oy=H*.05;
+ for(let i=0;i<9;i++){
+  const slot=document.createElement('div');slot.className='slideSlot';
+  slot.style.width=slot.style.height=piece+'px';
+  slot.style.left=(ox+(i%3)*piece)+'px';slot.style.top=(oy+Math.floor(i/3)*piece)+'px';
+  box.appendChild(slot);
  }
- function update(x,y){
+ let state=[0,1,2,3,4,5,6,7,8],empty=8;
+ for(let k=0;k<90;k++){
+  const opts=[];const er=Math.floor(empty/3),ec=empty%3;
+  [[1,0],[-1,0],[0,1],[0,-1]].forEach(d=>{const nr=er+d[0],nc=ec+d[1];
+   if(nr>=0&&nr<3&&nc>=0&&nc<3)opts.push(nr*3+nc)});
+  const pick=opts[Math.floor(Math.random()*opts.length)];
+  [state[empty],state[pick]]=[state[pick],state[empty]];empty=pick;
+ }
+ if(state.every((v,i)=>v===i)){[state[7],state[8]]=[state[8],state[7]];empty=7}
+ const tiles={};let finished=false;
+ function render(){
+  Object.entries(tiles).forEach(([val,el])=>{
+   const pos=state.indexOf(Number(val));
+   el.style.left=(ox+(pos%3)*piece)+'px';el.style.top=(oy+Math.floor(pos/3)*piece)+'px';
+  });
+ }
+ function tryMove(pos){
   if(finished)return;
-  let guard=0;
-  while(seg<pts.length-1&&guard++<4){
-   const n=nearSegment(x,y);
-   if(n.d>64)break;
-   if(n.t>=.92){seg++;drawn.push(pts[seg]);
-    try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=540+seg*44;g.gain.setValueAtTime(.06,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.22);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+.24)}catch(err){}
-    if(navigator.vibrate)navigator.vibrate(12);
-    if(seg>=pts.length-1){finished=true;break}
-   }else{
-    const cur=drawn.concat([[n.px,n.py]]);
-    glow.setAttribute('points',cur.map(p=>p.join(',')).join(' '));
-    break;
-   }
-  }
-  glow.setAttribute('points',drawn.map(p=>p.join(',')).join(' '));
-  if(finished){
-   $('arrangeHint').textContent='Happy New Year 2027';
+  const er=Math.floor(empty/3),ec=empty%3,r=Math.floor(pos/3),c=pos%3;
+  if(Math.abs(er-r)+Math.abs(ec-c)!==1)return;
+  [state[empty],state[pos]]=[state[pos],state[empty]];empty=pos;render();
+  try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=480+Math.random()*160;g.gain.setValueAtTime(.05,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.16);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+.18)}catch(err){}
+  if(navigator.vibrate)navigator.vibrate(10);
+  if(state.every((v,i)=>v===i)){
+   finished=true;$('arrangeHint').textContent='Happy New Year 2027';
    setTimeout(()=>{done.style.opacity=1;$('keyBtn').classList.add('showKey')},520);
    for(let k=0;k<6;k++)setTimeout(()=>rocket(innerWidth*(.12+Math.random()*.76),innerHeight*(.14+Math.random()*.32)),k*200);
   }
  }
- svg.addEventListener('pointerdown',e=>{e.stopPropagation();drawing=true;svg.setPointerCapture(e.pointerId);
-  const br=box.getBoundingClientRect();update(e.clientX-br.left,e.clientY-br.top)});
- svg.addEventListener('pointermove',e=>{if(!drawing)return;e.stopPropagation();
-  const br=box.getBoundingClientRect();update(e.clientX-br.left,e.clientY-br.top)});
- ['pointerup','pointercancel'].forEach(ev=>svg.addEventListener(ev,()=>drawing=false));
+ for(let v=0;v<8;v++){
+  const el=document.createElement('div');el.className='slideTile';
+  el.style.width=el.style.height=(piece-4)+'px';
+  el.style.backgroundSize=board+'px '+board+'px';
+  el.style.backgroundPosition=(-(v%3)*piece)+'px '+(-Math.floor(v/3)*piece)+'px';
+  el.style.margin='2px';
+  box.appendChild(el);tiles[v]=el;
+  let sx=0,sy=0;
+  el.addEventListener('pointerdown',e=>{e.stopPropagation();sx=e.clientX;sy=e.clientY;el.setPointerCapture(e.pointerId)});
+  el.addEventListener('pointerup',e=>{
+   e.stopPropagation();
+   const pos=state.indexOf(v),dx=e.clientX-sx,dy=e.clientY-sy;
+   if(Math.hypot(dx,dy)<24){tryMove(pos);return}
+   const er=Math.floor(empty/3),ec=empty%3,r=Math.floor(pos/3),c=pos%3;
+   const wantR=Math.abs(dy)>Math.abs(dx)?(dy>0?1:-1):0;
+   const wantC=Math.abs(dx)>=Math.abs(dy)?(dx>0?1:-1):0;
+   if(er-r===wantR&&ec-c===wantC)tryMove(pos);
+  });
+ }
+ render();
 }
 let keyTaps=0,keyHold=0,keyPopped=false;
 function popKey(){
